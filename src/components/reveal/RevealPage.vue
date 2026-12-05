@@ -10,6 +10,7 @@
 import { computed } from 'vue'
 import StationBar from '../round/StationBar.vue'
 import RevealCard from './RevealCard.vue'
+import StyleGuide from '../StyleGuide.vue'
 import {
   TRACKS, LABEL_INK, RESULTS, NOTES, CLOSED_AT, ROUND, ROUNDS, BUDGET, catalogueNo,
 } from '../../data/tracks.js'
@@ -99,6 +100,8 @@ const yourTop = computed(() => {
         </li>
       </ol>
     </div>
+
+    <StyleGuide />
 
   </div>
 </template>

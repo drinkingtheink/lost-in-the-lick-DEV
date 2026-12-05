@@ -8,6 +8,7 @@
  */
 import { computed } from 'vue'
 import StationBar from '../round/StationBar.vue'
+import StyleGuide from '../StyleGuide.vue'
 import { PLAYED, STANDINGS, ROUND, ROUNDS, YOU } from '../../data/tracks.js'
 
 
@@ -97,6 +98,8 @@ const remaining = ROUNDS - PLAYED.length
         </p>
       </aside>
     </div>
+
+    <StyleGuide />
 
   </div>
 </template>

@@ -12,6 +12,7 @@ import TunerDial from './TunerDial.vue'
 import RecordCard from './RecordCard.vue'
 import PointsPanel from './PointsPanel.vue'
 import LockStamp from './LockStamp.vue'
+import StyleGuide from '../StyleGuide.vue'
 import { useVotingRound } from '../../composables/useVotingRound.js'
 import { TRACKS, LABEL_INK, catalogueNo } from '../../data/tracks.js'
 
@@ -127,6 +128,8 @@ onBeforeUnmount(() => { clearTimeout(stampIn); clearTimeout(stampOut) })
     <Teleport to="body">
       <LockStamp :on="stamped" />
     </Teleport>
+
+    <StyleGuide />
 
     <footer class="foot">
       <button class="back" type="button" @click="$emit('replay')">Replay the intro</button>

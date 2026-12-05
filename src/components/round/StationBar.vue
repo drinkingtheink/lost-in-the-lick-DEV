@@ -11,9 +11,14 @@
  * than a crash.
  */
 import { computed, inject } from 'vue'
+import { useDeadline } from '../../composables/useDeadline.js'
 import TheLogo from '../TheLogo.vue'
 
 const nav = inject('litl-nav', null)
+
+/* The lamp is the deadline. It used to be aria-hidden decoration pulsing at a
+   fixed rate, which is a lot of visual weight carrying no information. */
+const { phase, countdown, closesLabel } = useDeadline()
 const current = computed(() => nav?.current.value)
 const resultsIn = computed(() => !!nav?.resultsIn?.value)
 
@@ -32,7 +37,16 @@ defineProps({
 <template>
   <header class="bar">
     <TheLogo class="mark" phase="still" />
-    <div class="onair" aria-hidden="true"><i></i><span>ON AIR</span></div>
+    <div
+      class="onair"
+      :class="phase"
+      :title="phase === 'off' ? `Voting closed ${closesLabel}` : `Voting closes ${closesLabel}, ${countdown}`"
+    >
+      <i aria-hidden="true"></i>
+      <span>{{ phase === 'off' ? 'OFF AIR' : 'ON AIR' }}</span>
+      <!-- the number only appears when it starts to matter -->
+      <b v-if="phase === 'final'">{{ countdown }}</b>
+    </div>
 
     <nav v-if="nav" class="nav" aria-label="Sections">
       <button
@@ -60,6 +74,17 @@ defineProps({
   padding: 7px 10px; border: 2px solid var(--hot); border-radius: 6px; color: var(--hot); flex: none; }
 .onair i { width: 10px; height: 10px; border-radius: 50%; background: var(--hot); box-shadow: 0 0 10px var(--hot); animation: lamp 1.6s ease-in-out infinite; }
 @keyframes lamp { 50% { opacity: .35; box-shadow: none; } }
+.onair b { font-weight: 700; letter-spacing: .06em; opacity: .85; }
+
+/* FOUR PHASES. Each declares its own lit state and only the blink rate is
+   animated, so suppressing motion still leaves the phase readable -- and the
+   label itself changes at close, so none of this is colour alone. */
+.onair.today i { animation-duration: 1s; }
+.onair.final { border-color: var(--sun); color: var(--sun); }
+.onair.final i { background: var(--sun); box-shadow: 0 0 12px var(--sun);
+  animation: lampSoon .5s steps(2, end) infinite; }
+.onair.off { border-color: var(--ink-3); color: var(--sepia); }
+.onair.off i { background: var(--ink-3); box-shadow: none; animation: none; }
 /* Where you are and where else you can go. Marked with colour AND an underline,
    so it does not rely on colour alone. */
 .nav { display: flex; gap: 2px; flex: none; }

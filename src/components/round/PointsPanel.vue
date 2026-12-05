@@ -6,6 +6,7 @@
 import { ref } from 'vue'
 import VuMeter from './VuMeter.vue'
 import EmberSparks from '../EmberSparks.vue'
+import { useDeadline } from '../../composables/useDeadline.js'
 
 defineProps({
   spent: { type: Number, required: true },
@@ -21,6 +22,9 @@ defineProps({
 
 
 defineEmits(['lock'])
+
+// same source as the ON AIR lamp, so the panel and the bar cannot disagree
+const { closesLabel, countdown, phase } = useDeadline()
 
 const num = ref(null)
 
@@ -55,7 +59,11 @@ defineExpose({ flash })
       <li>Up to 4 on any one record</li>
       <li>You can't vote for your own pick</li>
     </ul>
-    <div class="closes"><span>Voting closes</span><b>Sun · 9:00 PM</b></div>
+    <div class="closes">
+      <span>{{ phase === 'off' ? 'Voting closed' : 'Voting closes' }}</span>
+      <b>{{ closesLabel }}</b>
+    </div>
+    <div v-if="phase !== 'off'" class="countdown" :class="phase">{{ countdown }}</div>
   </aside>
 </template>
 
@@ -88,6 +96,10 @@ h2 { font-family: "Alfa Slab One", Rockwell, "Roboto Slab", Georgia, serif; font
 .closes { font-size: 14px; color: var(--khaki); display: flex; justify-content: space-between;
   border-top: 1px solid var(--ink-3); padding-top: 12px; }
 .closes b { color: var(--white); }
+/* the readable half of what the lamp is saying */
+.countdown { margin-top: -8px; text-align: right; font: 700 12px/1 "Work Sans", sans-serif;
+  letter-spacing: .1em; text-transform: uppercase; color: var(--khaki-d); }
+.countdown.final { color: var(--sun); }
 
 @media (max-width: 860px) {
   .panel { position: fixed; left: 10px; right: 10px; bottom: 10px; top: auto; z-index: 6; grid-template-columns: auto 1fr; align-items: center;

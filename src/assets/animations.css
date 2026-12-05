@@ -149,3 +149,9 @@
    context, which traps .result.top .disc::after (the winner's heat halo, at
    z-index -1) inside it, so the halo paints over the vinyl instead of behind
    it. The label's own overshoot carries the impact. */
+
+/* ---- ON AIR, as the clock ---------------------------------------------------
+   One lamp, four speeds. The chip was decoration; now its rate is how close
+   the round is to closing. Lit is the declared state in each case -- only the
+   blink is animated, so reduced motion still shows which phase you are in. */
+@keyframes lampSoon { 50% { opacity: .2; box-shadow: none; } }

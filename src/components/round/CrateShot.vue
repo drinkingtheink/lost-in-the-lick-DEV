@@ -1,78 +1,69 @@
 <script setup>
 /*
- * A crate photograph dealt in behind the round header, one per visit.
+ * A crate photograph behind the round header, one per visit. ONE photograph,
+ * filling the band -- not tiled.
  *
- * The wall is hung on a slant and tiled rather than cropped to fill. Two reasons:
- * you read whole sleeves instead of one blown-up corner, and the source files end
- * up scaled DOWN instead of up, which is the only way these previews look sharp.
+ * It was tiled for a while, to avoid upscaling small sources. That solved the
+ * resolution problem and created a worse one: a repeating grid of identical
+ * panels, which reads as wallpaper rather than a photograph. Big and slightly
+ * soft beats small and obviously repeated.
+ *
+ * Which shots can appear here, and why it is currently only one, is set out
+ * above SHOTS below.
  *
  * Passes, in print order:
- *   tilt > plate   the photograph, tiled and rotated, drifting one tile per cycle
- *   tilt > offset  the same tiling a few px out of register, screened back in
- *   wash           a soft-light gradient pulling the photo into the station palette
- *   haze           a masked backdrop blur: the type side goes soft, dark and saturated
+ *   tilt > plate   the photograph, filling the band, on a slight slant
+ *   tilt > offset  the same frame a few px out of register, screened back in
+ *   wash           a soft-light gradient pulling the photo into the palette
+ *   haze           a masked backdrop blur: the type side goes soft and dark
  *   scrim          a last ink tint, heaviest at the floor
  *   gleam          one light sweep across the whole thing as it lands
  */
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { onMounted, ref } from 'vue'
 
+/*
+ * One entry, for now. Each crate shot has to clear two bars to be a full-bleed
+ * hero, and only this one clears both:
+ *
+ *   cassette-wall.jpg    762px wide  -> 2.5x upscale. Too soft.
+ *   sleeve-collage.jpg   687px wide  -> 2.8x upscale. Too soft.
+ *   cassette-grid.jpg    wide enough, but carries "Unsplash+" watermarks,
+ *   cassette-scatter.jpg wide enough, but carries "Unsplash+" watermarks,
+ *                        both of which are legible once the image is this big.
+ *
+ * All four were fine while the hero was tiled small; neither problem survives
+ * being shown large. Replace any of them with a full-resolution, unwatermarked
+ * download under the same filename and add it straight back to this list.
+ */
 const SHOTS = [
-  'img/cassette-wall.jpg',
-  'img/cassette-grid.jpg',
-  'img/cassette-scatter.jpg',
-  'img/sleeve-collage.jpg',
-  'img/crate-dig.jpg',
+  ['img/crate-dig.jpg', '50% 56%'],          // 1470 wide -> 1.31x, no watermark
 ]
 
-const root = ref(null)
 const src = ref(null)
+const pos = ref('50% 50%')
 const lit = ref(false)
-const tileW = ref(420)
-const tileH = ref(265)
-let aspect = 1.5
-
-// One tile stands about as tall as the band, so a whole frame reads at once.
-// The drift distance keys off the same number, which is what keeps the loop seamless.
-function sizeTiles () {
-  const band = root.value?.getBoundingClientRect().height || 300
-  const h = Math.round(Math.min(300, Math.max(150, band * 0.92)))
-  tileH.value = h
-  tileW.value = Math.round(h * aspect)
-}
 
 onMounted(() => {
-  src.value = SHOTS[Math.floor(Math.random() * SHOTS.length)]
-  const pre = new Image()
+  const [file, crop] = SHOTS[Math.floor(Math.random() * SHOTS.length)]
+  src.value = file
+  pos.value = crop
   // fade in only once it can actually paint, so the gleam lands on an image
-  pre.onload = () => {
-    aspect = pre.naturalWidth / pre.naturalHeight
-    sizeTiles()
-    lit.value = true
-  }
-  pre.onerror = () => { lit.value = true }
-  pre.src = src.value
-  addEventListener('resize', sizeTiles)
+  const pre = new Image()
+  pre.onload = pre.onerror = () => { lit.value = true }
+  pre.src = file
 })
-
-onBeforeUnmount(() => removeEventListener('resize', sizeTiles))
 </script>
 
 <template>
   <div
-    ref="root"
     class="shot"
     :class="{ lit }"
     aria-hidden="true"
-    :style="{
-      '--shot': src ? `url(&quot;${src}&quot;)` : 'none',
-      '--tile-w': tileW + 'px',
-      '--tile-h': tileH + 'px',
-    }"
+    :style="{ '--shot': src ? `url(&quot;${src}&quot;)` : 'none', '--shot-pos': pos }"
   >
     <div class="tilt">
       <div class="plate"></div>
       <div class="offset"></div>
-      <div class="frame"></div>
     </div>
     <div class="wash"></div>
     <div class="haze"></div>
@@ -86,30 +77,16 @@ onBeforeUnmount(() => removeEventListener('resize', sizeTiles))
   pointer-events: none; isolation: isolate; opacity: 0; transition: opacity .85s ease-out; }
 .shot.lit { opacity: 1; }
 
-/* hung on a slant, overscanned so the rotated corners never swing into frame */
-.tilt { position: absolute; inset: -36% -14%; transform: rotate(-7deg); }
-.plate, .offset { position: absolute; top: 0; bottom: 0; left: 0;
-  right: calc(var(--tile-w) * -1);                   /* a spare column to drift into */
-  background-image: var(--shot, none);
-  background-size: var(--tile-w) var(--tile-h);
-  background-repeat: repeat;
-  animation: drift 60s linear infinite; }
-.plate { filter: saturate(1.85) contrast(1.24) brightness(1.03); }
-.offset { background-position: 7px -6px; mix-blend-mode: screen; opacity: .18;
-  filter: saturate(2.4) hue-rotate(-14deg); }
-/* the repeat has to look intentional: a gutter between prints, and a vignette so
-   a cassette cut off at a tile edge reads as the edge of a photograph */
-.frame { position: absolute; top: 0; bottom: 0; left: 0;
-  right: calc(var(--tile-w) * -1);
-  background-image:
-    linear-gradient(90deg, rgba(12, 12, 12, .55) 0 2px, transparent 2px),
-    linear-gradient(180deg, rgba(12, 12, 12, .45) 0 2px, transparent 2px),
-    radial-gradient(ellipse 74% 74% at 50% 50%, transparent 34%, rgba(12, 12, 12, .52) 100%);
-  background-size: var(--tile-w) var(--tile-h);
-  background-repeat: repeat;
-  animation: drift 60s linear infinite; }
-/* exactly one tile per cycle, so it never jumps */
-@keyframes drift { to { transform: translateX(calc(var(--tile-w) * -1)); } }
+/* A slight slant, overscanned so the rotated corners never swing into frame.
+   Gentler than it was: a tilted grid of panels reads as a design, one tilted
+   photograph reads as a crooked photograph, so there is less room here. */
+.tilt { position: absolute; inset: -9% -5%; transform: rotate(-3.5deg); }
+.plate, .offset { position: absolute; inset: 0;
+  background: var(--shot, none) var(--shot-pos, 50% 50%) / cover no-repeat; }
+.plate { filter: saturate(1.5) contrast(1.16) brightness(1.02); }
+/* the same frame a hair out of register, the way a cheap sleeve is printed */
+.offset { background-position: calc(var(--shot-pos, 50%) + 6px) -5px;
+  mix-blend-mode: screen; opacity: .16; filter: saturate(2.4) hue-rotate(-14deg); }
 
 .wash { position: absolute; inset: 0; mix-blend-mode: soft-light; opacity: .45;
   background: linear-gradient(104deg, var(--hot) 0%, transparent 48%, var(--sun) 100%); }
@@ -118,8 +95,8 @@ onBeforeUnmount(() => removeEventListener('resize', sizeTiles))
 .haze { position: absolute; inset: 0;
   -webkit-backdrop-filter: blur(18px) saturate(1.5) brightness(.58);
   backdrop-filter: blur(18px) saturate(1.5) brightness(.58);
-  -webkit-mask-image: linear-gradient(100deg, #000 0 40%, rgba(0, 0, 0, .55) 62%, transparent 86%);
-  mask-image: linear-gradient(100deg, #000 0 40%, rgba(0, 0, 0, .55) 62%, transparent 86%); }
+  -webkit-mask-image: linear-gradient(100deg, #000 0 38%, rgba(0, 0, 0, .55) 60%, transparent 85%);
+  mask-image: linear-gradient(100deg, #000 0 38%, rgba(0, 0, 0, .55) 60%, transparent 85%); }
 
 .scrim { position: absolute; inset: 0; background:
   linear-gradient(100deg, rgba(12, 12, 12, .3) 0 44%, rgba(12, 12, 12, .1) 72%, rgba(12, 12, 12, .04) 100%),
@@ -136,6 +113,6 @@ onBeforeUnmount(() => removeEventListener('resize', sizeTiles))
   .haze { -webkit-mask-image: linear-gradient(to top, #000 0 54%, rgba(0, 0, 0, .45) 80%, transparent 100%);
     mask-image: linear-gradient(to top, #000 0 54%, rgba(0, 0, 0, .45) 80%, transparent 100%); }
   .scrim { background: linear-gradient(to top, rgba(12, 12, 12, .58) 0 40%, rgba(12, 12, 12, .18) 100%); }
-  .tilt { inset: -42% -18%; }
+  .tilt { inset: -14% -8%; }
 }
 </style>

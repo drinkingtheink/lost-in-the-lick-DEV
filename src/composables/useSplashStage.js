@@ -44,7 +44,6 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
     const shadesS = { x: null, y: null, vx: 0, vy: 0, a: 0, va: 0 };
     const shades = $("shades"), shadesFree = $("shadesFree");
     const shadesHome = { parent: shades.parentNode, next: shades.nextSibling };
-    const SHADES_FLOOR = 688;                        // stage level, for the shades' centre
     let shadesOff = false, fly = null;
     let exitT = -1, struck = false, irisFrom = null, trailClock = 0;
     const ENC_DROP = 0.55;                           // how long he takes to fall back onto the stage
@@ -245,24 +244,21 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
           const p = apply(W, SHADES_AT), deg = Math.atan2(W.b, W.a) * 180 / Math.PI;
           shades.style.transform = `translate(${(p.x - SHADES_AT.x).toFixed(2)}px, ${(p.y - SHADES_AT.y).toFixed(2)}px) translate(${SHADES_AT.x}px, ${SHADES_AT.y}px) rotate(${deg.toFixed(2)}deg) translate(${-SHADES_AT.x}px, ${-SHADES_AT.y}px)`;
           shadesFree.appendChild(shades);               // out of the head's frame, into the scene
-          // he is rocketing away from them, so they get left behind and whip straight back down
-          fly = { x0: p.x, y0: p.y, x: p.x, y: p.y, vx: 180 + Math.random() * 70, vy: 150, r: 0, vr: -1080 - Math.random() * 90 };
+          // he is rocketing away from them, so they get left behind and drop.
+          // Only a little sideways: they fall out of the bottom of the frame
+          // rather than being thrown clear of it.
+          fly = { x0: p.x, y0: p.y, x: p.x, y: p.y, vx: 50 + Math.random() * 40, vy: 150, r: 0, vr: -1080 - Math.random() * 90 };
           sheen.setAttribute("opacity", 0);
           shadesOff = true;
         }
       } else {
-        // Loose shades: tumble through the air, clatter off the stage, flop onto one lens
+        // Loose shades: they tumble straight out of the bottom of the frame.
+        // No floor any more -- they used to clatter off the stage and flop
+        // lens-down, which stopped reading once the iris moved behind the
+        // scene, because they then lay on top of the orange field instead of
+        // on cream. Nothing catches them now.
         fly.vy += 13000 * dt;
         fly.x += fly.vx * dt; fly.y += fly.vy * dt; fly.r += fly.vr * dt;
-        if (fly.y >= SHADES_FLOOR) {
-          fly.y = SHADES_FLOOR;
-          if (fly.vy > 150) { fly.vy *= -0.15; fly.vx *= 0.55; fly.vr *= 0.3; }   // one scrappy bounce
-          else {
-            fly.vy = 0; fly.vr = 0; fly.vx *= Math.pow(0.015, dt);                // scrape to a stop
-            const flat = Math.round((fly.r + 9) / 360) * 360 - 9;                 // nearest lens-down
-            fly.r += (flat - fly.r) * Math.min(1, dt * 14);                       // flop the last bit
-          }
-        }
         shadesFree.style.transform = `translate(${(fly.x - fly.x0).toFixed(1)}px, ${(fly.y - fly.y0).toFixed(1)}px) translate(${fly.x0.toFixed(1)}px, ${fly.y0.toFixed(1)}px) rotate(${fly.r.toFixed(1)}deg) translate(${(-fly.x0).toFixed(1)}px, ${(-fly.y0).toFixed(1)}px)`;
       }
       logoPulse.style.transform = `scale(${1 + 0.012 * I * hit})`;

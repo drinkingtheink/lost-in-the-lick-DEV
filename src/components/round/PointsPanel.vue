@@ -6,7 +6,6 @@
 import { ref } from 'vue'
 import VuMeter from './VuMeter.vue'
 import EmberSparks from '../EmberSparks.vue'
-import LickHead from './LickHead.vue'
 
 defineProps({
   spent: { type: Number, required: true },
@@ -44,10 +43,7 @@ defineExpose({ flash })
   >
     <EmberSparks v-if="onTheLine" />
 
-    <div class="panel-head">
-      <h2>Your airplay</h2>
-      <LickHead :left="left" :locked="locked" :on-the-line="onTheLine" />
-    </div>
+    <h2>Your airplay</h2>
     <VuMeter :spent="spent" :on-the-line="onTheLine" />
     <div class="left">
       <span ref="num" class="slab">{{ locked ? 10 : left }}</span>
@@ -64,9 +60,6 @@ defineExpose({ flash })
 </template>
 
 <style scoped>
-/* He presides over the readout rather than sitting in it: same row as the
-   heading, so he costs no vertical space and is beside the thing he reacts to. */
-.panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .panel { --heat: 0; position: sticky; top: 92px; background: var(--ink); color: var(--white); border-radius: 14px; padding: 18px; display: grid; gap: 14px;
   box-shadow: 0 0 calc(32px * var(--heat)) rgba(255, 79, 46, calc(.4 * var(--heat)));
   transition: box-shadow .6s ease-out; }

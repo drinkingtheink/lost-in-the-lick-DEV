@@ -68,13 +68,25 @@ const angle = computed(() => -50 + props.spent * 10)
       <circle cx="150" cy="150" r="13" fill="#0c0c0c" />
       <circle cx="150" cy="150" r="5" fill="#ff4f2e" />
     </svg>
+    <div class="glass"></div>
   </div>
 </template>
 
 <style scoped>
-.vu { position: relative; background: #f6e9c9; border-radius: 10px; border: 3px solid var(--ink-3);
+.vu { position: relative; overflow: hidden; background: #f6e9c9; border-radius: 10px; border: 3px solid var(--ink-3);
   box-shadow: inset 0 0 calc(18px + 13px * var(--heat, 0)) rgba(150, 62, 10, calc(.25 + .28 * var(--heat, 0)));
   transition: box-shadow .6s ease-out; --ht: rgba(12, 12, 12, .13); }
 .vu svg { display: block; width: 100%; height: auto; }
+
+/* Meter glass, the same two passes as the tuner: a fixed curved highlight, then a
+   travelling one. On the tuner the fixed pass rides ::before, but here .ht has
+   already claimed it for the halftone, so it goes on ::after. */
+.vu::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; border-radius: inherit;
+  background: linear-gradient(176deg, rgba(255, 255, 255, .62) 0 24%, rgba(255, 255, 255, .1) 24% 48%, rgba(255, 255, 255, 0) 48%); }
+.glass { position: absolute; top: -25%; bottom: -25%; left: -30%; width: 20%; z-index: 3; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .9), transparent); transform: skewX(-16deg); opacity: 0;
+  /* off the tuner's 7s/.7s, so the two dials in one viewport never flash together */
+  animation: vuSheen 8.5s 1.6s linear infinite; }
+@keyframes vuSheen { 0% { left: -30%; opacity: 0; } 5% { opacity: .95; } 30% { left: 118%; opacity: 0; } 100% { left: 118%; opacity: 0; } }
 .needle { transform-origin: 150px 150px; transition: transform .7s cubic-bezier(.3, 1.7, .5, 1); }
 </style>

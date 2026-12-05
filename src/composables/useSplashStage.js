@@ -31,6 +31,7 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
     const smokeInk = $("smokeInk"), smokeFill = $("smokeFill");
     const sheen = $("sheen"), shadow = $("shadow"), sunDisc = $("sunDisc");
     const rays = $("rays"), notesLayer = $("notes");
+    const sunGroup = $("sun"), smokeGroup = $("smoke");
     const logoPulse = $("logoPulse");
     const rig = $("rig"), logo = $("logo"), cta = root.querySelector(".cta");
     const stage = root.querySelector(".stage"), encore = $("encore");
@@ -158,6 +159,20 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
             iris.hidden = false;
           }
           const iq = clamp((exitT - IRIS_AT) / IRIS_LEN, 0, 1), e = iq * iq * (3 - 2 * iq);
+          /* The circle starts exactly on the sun and grows out from it, so the
+             sun has to go as it passes -- otherwise its outline and halftone
+             ring sit on top of the orange field. Faded rather than cut,
+             because the rays reach past the circle early on. */
+          // Anything the circle has already passed has to be gone, or it ghosts
+          // on the orange -- the sun's outline, the rays, the ground shadow.
+          // The circle overtakes them within the first fifth of its growth, so
+          // they clear at that rate. The smoke is his exhaust trail and reads
+          // fine against the orange, so it lingers.
+          const passed = (1 - clamp(iq * 6, 0, 1)).toFixed(3);
+          sunGroup.style.opacity = passed;
+          rays.style.opacity = passed;
+          shadow.style.opacity = passed;
+          smokeGroup.style.opacity = (1 - clamp(iq * 1.8, 0, 1)).toFixed(3);
           const far = Math.hypot(Math.max(irisFrom.x, innerWidth - irisFrom.x), Math.max(irisFrom.y, innerHeight - irisFrom.y));
           iris.style.clipPath = iq >= 1 ? "none" : `circle(${(irisFrom.r + (far - irisFrom.r) * e).toFixed(1)}px at ${irisFrom.x.toFixed(1)}px ${irisFrom.y.toFixed(1)}px)`;
           if (iq >= 1 && !iris.classList.contains("on")) { iris.classList.add("on"); setTimeout(showApp, 1500); }
@@ -507,6 +522,7 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
       exitT = -1; struck = false; irisFrom = null;
       iris.classList.remove("on"); iris.hidden = true; iris.style.clipPath = "";
       restoreShades();
+      for (const el of [sunGroup, rays, shadow, smokeGroup]) el.style.opacity = "";
       logo.classList.remove("blast", "shiver");
       cta.classList.remove("gone");
       $("enter").disabled = false;

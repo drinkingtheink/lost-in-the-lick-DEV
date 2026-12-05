@@ -73,6 +73,11 @@ defineExpose({ encore: stage.encore, replay: stage.replay })
 .splash.in-app > .cta { display: none; }
 
 .stage {
+  /* Above the iris: the orange grows BEHIND him, so he is silhouetted against
+     it on his way out rather than being swallowed by it. The engine fades the
+     backdrop as the circle passes it, or the sun's outline would be left
+     floating on the orange -- only #rig flies off, the sun stays put. */
+  z-index: 4;
   position: relative; width: 100%; min-height: 0;
   margin: clamp(4px, 1.5vh, 16px) 0;
   animation: rise .7s .55s cubic-bezier(.2, 1.3, .4, 1) both;
@@ -115,7 +120,7 @@ defineExpose({ encore: stage.encore, replay: stage.replay })
 
 /* iris: wipes open from the chord strike to cover the screen */
 .iris {
-  position: fixed; inset: 0; z-index: 10; background: var(--hot);
+  position: fixed; inset: 0; z-index: 3; background: var(--hot);
   display: grid; place-content: center; justify-items: center; gap: clamp(24px, 5vh, 48px);
   padding: 24px; clip-path: circle(0 at 50% 50%);
   --logo-ghost: #fff;

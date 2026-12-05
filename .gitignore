@@ -1,0 +1,17 @@
+# macOS
+.DS_Store
+._*
+.Spotlight-V100
+.Trashes
+
+# editors
+*.swp
+*~
+.vscode/
+.idea/
+
+# design sources live outside this repo (../art), but guard against copies landing here
+*.ai
+*.psd
+*.sketch
+*.mov

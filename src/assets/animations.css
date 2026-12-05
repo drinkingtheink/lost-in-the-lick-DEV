@@ -1,0 +1,37 @@
+/* Shared keyframes.
+   These are global on purpose: Vue localises @keyframes declared inside a
+   <style scoped> block, so a keyframe defined in one component cannot be
+   referenced from another. The logo's slam is used by both the splash header
+   and the iris overlay, so every shared keyframe is declared here instead. */
+
+/* the wordmark drops in, one line at a time */
+@keyframes slam {
+  0%   { opacity: 0; transform: translateY(-38%) scale(1.35); }
+  60%  { opacity: 1; }
+  100% { opacity: 1; transform: none; }
+}
+
+/* the stage and the CTA rise into place behind it */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(40px) scale(.94); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes sink {
+  from { opacity: 1; transform: none; }
+  to   { opacity: 0; transform: translateY(24px); }
+}
+
+/* exit: wind up, then throw the three lines off in different directions */
+@keyframes shiver {
+  0%   { transform: translate(0, 0); }
+  25%  { transform: translate(2px, -1px); }
+  50%  { transform: translate(-2px, 1px); }
+  75%  { transform: translate(1px, 2px); }
+}
+@keyframes blast1 { from { opacity: 1; transform: none; } to { opacity: 0; transform: translate(-75%, -95%) rotate(-32deg) scale(1.25); } }
+@keyframes blast2 { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-170%) scale(2.4); } }
+@keyframes blast3 { from { opacity: 1; transform: none; } to { opacity: 0; transform: translate(85%, -80%) rotate(28deg) scale(1.25); } }
+
+/* the chord strike knocks his shades off and his eyes pop */
+@keyframes eyepop { from { transform: scale(.35); } to { transform: scale(1); } }
+@keyframes pupil  { from { transform: scale(.25); } to { transform: scale(1); } }

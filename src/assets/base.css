@@ -1,0 +1,16 @@
+/* Document-level reset. Only what genuinely has to sit on html/body lives here;
+   per-screen layout belongs to the screen's own component. */
+
+* { box-sizing: border-box; min-width: 0; }
+html, body { margin: 0; height: 100%; }
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Arial Black", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  min-height: 100svh;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

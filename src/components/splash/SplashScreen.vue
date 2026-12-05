@@ -1,0 +1,123 @@
+<script setup>
+/*
+ * The gig-poster splash: wordmark, the rocker on stage, and the Enter CTA.
+ *
+ * Everything that moves is driven by useSplashStage(), which queries ids within
+ * this component's root. That is why the ids below (#logo, #enter, #iris,
+ * #encore) are kept verbatim from the prototype -- the engine looks them up.
+ */
+import { ref } from 'vue'
+import TheLogo from '../TheLogo.vue'
+import RockerScene from './RockerScene.vue'
+import { useSplashStage } from '../../composables/useSplashStage.js'
+
+const emit = defineEmits(['enter-app', 'leave-app'])
+
+// The splash stays mounted once the round opens: the encore re-parents .stage
+// into the fixed #encore overlay, and the engine keeps owning the iris. This
+// mirrors the prototype's body.in-app, which hid the rows rather than removing
+// them. Unmounting here would tear down the engine mid-timeline.
+defineProps({ inApp: { type: Boolean, default: false } })
+
+const root = ref(null)
+
+const stage = useSplashStage(root, {
+  onEnterApp: () => emit('enter-app'),
+  onLeaveApp: () => emit('leave-app'),
+})
+
+// the round calls this when votes are locked, to bring him back for an encore
+defineExpose({ encore: stage.encore, replay: stage.replay })
+</script>
+
+<template>
+  <div ref="root" class="splash" :class="{ 'in-app': inApp }">
+    <h1 class="wordmark">
+      <TheLogo id="logo" pulse-id="logoPulse" phase="in" />
+    </h1>
+
+    <main class="stage">
+      <RockerScene />
+    </main>
+
+    <div class="cta">
+      <button class="enter" id="enter" type="button">Enter</button>
+      <p class="tip">Tap the rocker to make him shred</p>
+    </div>
+
+    <!-- lifted out of the page and shown over the round, so he can drop back in -->
+    <div class="encore" id="encore" hidden aria-hidden="true"></div>
+
+    <div class="iris" id="iris" hidden>
+      <TheLogo class="iris-logo" phase="still" />
+    </div>
+  </div>
+</template>
+
+<style scoped>
+/* the three-row poster layout that used to live on <body> */
+.splash {
+  min-height: 100svh; height: 100svh;
+  display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
+  justify-items: center; overflow: hidden;
+  padding: clamp(14px, 3.5vh, 40px) 16px clamp(16px, 4vh, 44px);
+}
+
+.wordmark { margin: 0; line-height: 0; }
+.logo { width: min(86vw, 470px, 27vh * 1.98); height: auto; }
+
+/* round is open: collapse the poster rows but keep the fixed overlays alive */
+.splash.in-app { display: block; justify-items: normal; height: auto; min-height: 0; overflow: visible; padding: 0; }
+.splash.in-app > .wordmark,
+.splash.in-app > .stage,
+.splash.in-app > .cta { display: none; }
+
+.stage {
+  position: relative; width: 100%; min-height: 0;
+  margin: clamp(4px, 1.5vh, 16px) 0;
+  animation: rise .7s .55s cubic-bezier(.2, 1.3, .4, 1) both;
+}
+
+.cta {
+  display: grid; justify-items: center; gap: 10px;
+  animation: rise .6s .95s cubic-bezier(.2, 1.3, .4, 1) both;
+}
+.cta.gone { animation: sink .3s ease-in forwards; pointer-events: none; }
+.enter {
+  font: inherit; font-size: clamp(18px, 2.4vh, 22px); letter-spacing: .14em; text-transform: uppercase;
+  color: #fff; background: var(--ink); text-decoration: none;
+  border: 3px solid var(--ink); border-radius: 999px;
+  padding: 14px 46px; min-height: 44px;
+  box-shadow: 5px 5px 0 var(--hot);
+  cursor: pointer; transition: transform .08s, box-shadow .08s, background .15s;
+}
+.enter:hover { background: #262626; }
+.enter:active { transform: translate(4px, 4px); box-shadow: 1px 1px 0 var(--hot); }
+.enter:focus-visible { outline: 3px solid var(--hot); outline-offset: 5px; }
+.tip { font-family: Helvetica, Arial, sans-serif; font-size: 13px; opacity: .6; margin: 0; }
+
+/* encore: the stage is re-parented in here and floated over the round */
+.encore {
+  position: fixed; inset: 0; z-index: 7; display: grid; place-items: center; padding: 4vh 4vw;
+  background: var(--paper); opacity: 0; transition: opacity .35s; pointer-events: none;
+}
+.encore[hidden] { display: none; }
+.encore.on { opacity: 1; }
+.encore .stage { position: relative; width: min(92vw, 540px); height: min(72vh, 600px); margin: 0; animation: none; }
+
+/* iris: wipes open from the chord strike to cover the screen */
+.iris {
+  position: fixed; inset: 0; z-index: 10; background: var(--hot);
+  display: grid; place-content: center; justify-items: center; gap: clamp(24px, 5vh, 48px);
+  padding: 24px; clip-path: circle(0 at 50% 50%);
+  --logo-ghost: #fff;
+}
+.iris[hidden] { display: none; }
+.iris.out { transition: opacity .45s; opacity: 0; }
+.iris-logo { width: min(86vw, 470px, 27vh * 1.98); height: auto; }
+/* the wordmark holds off until the iris has filled, then slams in again */
+.iris :deep(.line) { opacity: 0; }
+.iris.on :deep(.line) { animation: slam .55s cubic-bezier(.2, 1.6, .4, 1) both; }
+.iris.on :deep(.l2) { animation-delay: .16s; }
+.iris.on :deep(.l3) { animation-delay: .3s; }
+</style>

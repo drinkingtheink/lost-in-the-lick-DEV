@@ -21,19 +21,36 @@ defineEmits(['give', 'spin', 'note'])
 
 const presets = Array.from({ length: MAX_PER }, (_, k) => k + 1)
 const disabled = computed(() => props.track.mine || props.locked)
+
+/* Nobody slaps a price sticker on square. The angle is picked by catalogue
+   number rather than sampled, so a record keeps its own tilt across re-renders
+   instead of twitching every time the points change.
+
+   A table rather than an arithmetic spread: a spread has to pass through zero
+   somewhere, and the one record that came out at 0.4deg read as deliberately
+   straight, which is the opposite of the point. Every angle here is far enough
+   off square to look like nobody was being careful. */
+const TILTS = [-9, 5, -4, 7, -6.5, 3.5, -5.5]
+const tilt = computed(() =>
+  `${TILTS[props.cat.charCodeAt(props.cat.length - 1) % TILTS.length]}deg`)
 </script>
 
 <template>
   <article
     class="track card"
     :class="{ mine: track.mine, 'is-mine': track.mine, voted: points > 0, 'is-voted': points > 0, spinning }"
-    :style="{ '--label': ink }"
+    :style="{ '--label': ink, '--tilt': tilt }"
   >
     <span v-if="track.mine" class="card-sticker">YOUR PICK</span>
 
     <div class="sleeve">
       <div class="deck"><div class="disc"><span class="hole"></span></div></div>
-      <div class="jacket ht" :data-cat="cat"></div>
+      <div class="jacket ht" :data-cat="cat">
+        <!-- priced up in biro once you have put something on it -->
+        <span v-if="points > 0" class="price" :class="{ sure: points === MAX_PER }" aria-hidden="true">
+          <b>{{ points }}</b><i>{{ points === 1 ? 'pt' : 'pts' }}</i>
+        </span>
+      </div>
       <div class="arm" aria-hidden="true"><i></i></div>
     </div>
 
@@ -95,6 +112,48 @@ const disabled = computed(() => props.track.mine || props.locked)
     linear-gradient(var(--ink) 0 9px, var(--label) 9px 16px, var(--ink) 16px 18px, transparent 18px); overflow: hidden;
   --ht: rgba(12, 12, 12, .17); --ht-fade: linear-gradient(to bottom, transparent, #000 85%); }
 .jacket::after { content: attr(data-cat); position: absolute; left: 6px; bottom: 5px; font: 700 10px/1 "Work Sans", sans-serif; letter-spacing: .08em; }
+
+/* THE PRICE STICKER. Everywhere else on this card the points are a control --
+   a preset button that lights up. Here they become something you did to the
+   object: second-hand shops price their stock with a gummed label slapped on
+   the sleeve and the figure written on in biro, and there is one in the crate
+   photograph reading 1.00. This is the only place --face-hand is allowed,
+   because it is the only thing on screen that was written by a hand.
+
+   It is a child of .jacket, not .sleeve, so when the record slides out the
+   sticker tilts away with the sleeve -- which is where a sticker actually is.
+   It mounts when the first point lands and stays put after that, so raising
+   2 to 3 rewrites the figure rather than re-slapping the label. */
+.price { position: absolute; z-index: 1; top: 23px; right: 5px;
+  min-width: 30px; padding: 2px 5px 3px; text-align: center;
+  font-family: var(--face-hand); font-weight: 700; line-height: .9;
+  color: var(--plum); background: var(--white);
+  /* gummed paper: square-ish corners, lifting very slightly off the card */
+  border-radius: 1px 2px 1px 2px;
+  /* hard offset, no blur: the house shadow everywhere else is 5px 5px 0, and a
+     soft drop shadow here read as a different design language. 1px, because a
+     gummed label lies almost flat -- it lifts, it does not float. */
+  box-shadow: 1px 1px 0 rgba(12, 12, 12, .45);
+  transform: rotate(var(--tilt, -5deg)); }
+.price b { display: block; font: inherit; font-size: 18px; }
+.price i { display: block; font: inherit; font-size: 9px; font-style: normal;
+  letter-spacing: .03em; opacity: .8; }
+
+/* Full marks get the figure underlined, the way you write a number you are
+   sure about. Drawn rather than text-decoration so the stroke can run past
+   the digit and sit off the level, as a biro line does. */
+.price.sure::after { content: ""; position: absolute; left: 4px; right: 3px; top: 19px;
+  height: 1.5px; background: var(--plum); border-radius: 1px;
+  transform: rotate(-1.6deg); opacity: .85; }
+
+/* Declared where it lands; the keyframe carries only the arrival, so with
+   motion suppressed the sticker is simply already on the sleeve. */
+.price { animation: stickerSlap .34s cubic-bezier(.3, 1.5, .5, 1) both; }
+@keyframes stickerSlap {
+  0%   { opacity: 0; transform: rotate(calc(var(--tilt, -5deg) - 11deg)) scale(1.35) translateY(-7px); }
+  55%  { opacity: 1; transform: rotate(var(--tilt, -5deg)) scale(.95); }
+  100% { opacity: 1; transform: rotate(var(--tilt, -5deg)) scale(1); }
+}
 /* THE DECK. Hitting Spin it pulls the record clear of the sleeve and plays it.
    Two layers on purpose: .deck owns where the record sits and its wobble,
    .disc owns nothing but the rotation, so the two transforms never fight. */
@@ -201,6 +260,10 @@ h3 { font-family: "Alfa Slab One", Rockwell, "Roboto Slab", Georgia, serif; font
   .track:hover .deck, .track.spinning .deck { left: 22px; }
   .disc { background: radial-gradient(circle, var(--label-tint) 0 14px, var(--label) 14px 16px, var(--label-tint) 16px 23px, var(--ink) 23px 24px, #151515 24px); }
   .disc::after { display: none; }
+  .price { top: 17px; right: 4px; min-width: 24px; padding: 1px 4px 2px; }
+  .price b { font-size: 14px; }
+  .price i { font-size: 7.5px; }
+  .price.sure::after { top: 15px; height: 1.2px; }
   .jacket { background-image: radial-gradient(circle at 50% 50%, transparent 0 15px, var(--ink) 15px 17px, transparent 17px),
     linear-gradient(var(--ink) 0 7px, var(--label) 7px 12px, var(--ink) 12px 14px, transparent 14px); }
   h3 { font-size: 18px; }

@@ -64,6 +64,8 @@ onMounted(() => {
           <p class="meta">Alfa Slab One · display, shop-sign slab</p>
           <p class="spec body">A guitar lick you can't stop humming</p>
           <p class="meta">Work Sans · 400 / 600 / 700, everything read</p>
+          <p class="spec hand">4 pts · bargain bin</p>
+          <p class="meta">Caveat · biro, only where a hand wrote on the object</p>
         </section>
 
         <section class="col">
@@ -117,6 +119,10 @@ h3 { font: 700 10px/1 "Work Sans", sans-serif; letter-spacing: .16em; text-trans
 .spec { margin: 0; overflow-wrap: anywhere; }
 .spec.slab { font-family: "Alfa Slab One", Rockwell, Georgia, serif; font-weight: 400; font-size: 19px; line-height: 1.1; }
 .spec.body { font-size: 13px; font-weight: 600; margin-top: 8px; }
+/* Two faces do the reading. The third is a hand, and the press sheet has to
+   say so, or it reads as a fourth voice someone introduced by accident. */
+.spec.hand { font-family: var(--face-hand); font-weight: 700; font-size: 19px;
+  line-height: 1.1; color: var(--plum); margin-top: 8px; }
 .meta { margin: 3px 0 0; font-size: 11px; line-height: 1.35; color: var(--sepia); }
 
 .states { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }

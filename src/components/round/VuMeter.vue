@@ -52,7 +52,9 @@ const angle = computed(() => -50 + props.spent * 10)
 
 <template>
   <div class="vu ht" :class="{ 'on-the-line': onTheLine }" aria-hidden="true">
-    <svg viewBox="0 0 300 172">
+    <!-- cropped to the drawing: the arc spans x 45-255, y 17-163, so a 0 0 300 172
+         box left the dial floating in dead space inside its own bezel -->
+    <svg viewBox="36 10 228 158">
       <!-- zones, the way a real VU is banded: teal while you've points in hand,
            gold as you close in, orange at the line -->
       <g fill="none" stroke-width="9" stroke-linecap="butt">
@@ -67,7 +69,7 @@ const angle = computed(() => -50 + props.spent * 10)
       </g>
       <text x="150" y="118" text-anchor="middle" font-family="Alfa Slab One, Rockwell, Georgia, serif" font-size="22" fill="#0c0c0c">VU</text>
       <g class="needle" :style="{ '--vu-angle': angle + 'deg' }">
-        <path d="M150 150 L150 36" stroke="#0c0c0c" stroke-width="3" stroke-linecap="round" />
+        <path d="M150 150 L150 29" stroke="#0c0c0c" stroke-width="3" stroke-linecap="round" />
       </g>
       <circle cx="150" cy="150" r="13" fill="#0c0c0c" />
       <circle cx="150" cy="150" r="5" fill="#ff4f2e" />

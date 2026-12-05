@@ -8,8 +8,10 @@
  * record is out of its sleeve and the label now carries a name, which is the
  * whole point of the page.
  */
+import { computed } from 'vue'
 import EmberSparks from '../EmberSparks.vue'
-defineProps({
+
+const props = defineProps({
   place: { type: Number, required: true },
   track: { type: Object, required: true },
   by: { type: String, required: true },
@@ -23,13 +25,17 @@ defineProps({
   share: { type: Number, default: 0 },
   cat: { type: String, default: '' },
 })
+
+/* The rundown prints top-down, one label after the next, so the reveal lands
+   as a sequence rather than all at once. */
+const printDelay = computed(() => `${0.3 + (props.place - 1) * 0.15}s`)
 </script>
 
 <template>
   <article
     class="result card"
     :class="{ mine, 'is-mine': mine && place !== 1, top: place === 1, 'is-top': place === 1 }"
-    :style="{ '--label': ink }"
+    :style="{ '--label': ink, '--print-delay': printDelay }"
   >
     <EmberSparks v-if="place === 1" />
     <span v-if="place === 1" class="card-sticker is-top">TOP OF THE PILE</span>
@@ -114,6 +120,12 @@ defineProps({
   font: 700 9px/1.1 "Work Sans", sans-serif; letter-spacing: .04em; text-transform: uppercase;
   overflow-wrap: anywhere;
 }
+/* The name is STAMPED ON rather than pre-printed -- these arrive as blank
+   white-label promos and get named in front of you. Declared visible with the
+   keyframe carrying only the arrival, so reduced motion shows every name
+   already printed, which is the correct still frame. */
+.disc .label { animation: labelPrint .5s cubic-bezier(.2, 1.5, .4, 1) var(--print-delay, 0s) both; }
+
 /* the fine print a real label carries under the spindle */
 .disc .cat {
   position: absolute; left: 50%; top: 68%; transform: translate(-50%, -50%);

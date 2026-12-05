@@ -133,3 +133,19 @@
   0%, 100% { opacity: .62; transform: scale(1); }
   50%      { opacity: 1;   transform: scale(1.09); }
 }
+
+/* ---- The reveal: the white label gets printed -------------------------------
+   The whole round runs on anonymous white-label promos, so the names should
+   ARRIVE rather than already be there. The resting state is the printed
+   label -- these keyframes only carry the stamp, so with motion suppressed
+   every name is simply present, which is the correct still frame. */
+@keyframes labelPrint {
+  0%   { opacity: 0; transform: translate(-50%, -50%) scale(1.9) rotate(-7deg); }
+  55%  { opacity: 1; }
+  70%  { transform: translate(-50%, -50%) scale(.93) rotate(1.5deg); }  /* ink bites */
+  100% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(0deg); }
+}
+/* NB: do not animate transform on .disc itself. It makes .disc a stacking
+   context, which traps .result.top .disc::after (the winner's heat halo, at
+   z-index -1) inside it, so the halo paints over the vinyl instead of behind
+   it. The label's own overshoot carries the impact. */

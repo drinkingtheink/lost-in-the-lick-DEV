@@ -62,6 +62,29 @@ deliberately only on the record sleeves and the VU face.
 `<style scoped>`, so a keyframe defined in one component cannot be referenced
 from another. Anything shared goes in `animations.css`.
 
+**Declare the resting state; let keyframes carry only the movement.** If how a
+thing looks *at rest* exists only inside `@keyframes`, it breaks twice over. The
+reduced-motion rule drops every animation, so the element falls back to its base
+rule — usually the hidden, pre-animation state. And removing a `forwards`
+animation reverts to that base instantly, so an exit transition has nothing to
+interpolate from and snaps. This caught five separate things: the lock-in stamp,
+the tonearm, the iris hand-off, the VU face, and the station ticker — which
+parked at `padding-left: 100%` and so read as an empty box, losing real content
+rather than a flourish. Pure motion is the exception: sheens, gleams and sparks
+sit at `opacity: 0` and *should* vanish, because there the movement is the point.
+
+**Reduced motion has two axes, and CSS only shows you one.** `base.css` kills
+`animation` and `transition` document-wide, which covers everything declarative.
+It cannot reach `useSplashStage.js`, which drives the launch as inline transforms
+from a rAF loop — that had to be gated in JS, and no amount of reading
+stylesheets would have surfaced it. So audit both when you add motion. Note too
+that the kill-switch forbids its own remedy: a CSS cross-fade would suppress
+itself, which is why the reduced-motion hand-over fades through the Web
+Animations API instead. Any such fade that gates navigation must stay purely
+cosmetic — drive the hand-over from a timer, never from the animation's
+`onfinish`, or a cancelled animation strands you on a screen whose button has
+already been disabled.
+
 **The splash engine is imperative on purpose.** `useSplashStage.js` is one 60fps
 timeline where a single clock drives the scene, the logo and the iris together.
 Re-expressing hand-tuned timings as reactive state would be a rewrite dressed up

@@ -150,7 +150,10 @@ const disabled = computed(() => props.track.mine || props.locked)
   background: linear-gradient(to bottom, var(--hot) 0 13%, var(--paper) 13% 80%, var(--ink) 80%);
   -webkit-mask: url("/img/tonearm.png") center / 100% 100% no-repeat;
   mask: url("/img/tonearm.png") center / 100% 100% no-repeat; }
-.track.spinning .arm { opacity: 1;
+/* The resting-on-the-groove angle is declared, not only animated: the
+   reduced-motion kill-switch drops every animation, and without this the arm
+   would stall at its parked angle, visible but hovering off the record. */
+.track.spinning .arm { opacity: 1; transform: rotate(0deg);
   animation: armDrop .6s cubic-bezier(.3, 1.4, .5, 1) both, armTrack 70s linear .6s forwards; }
 .track.spinning .arm i { animation: bob 1.8s ease-in-out infinite; }
 @keyframes armDrop { from { transform: rotate(18deg); } to { transform: rotate(0deg); } }

@@ -33,3 +33,44 @@ export const catalogueNo = index =>
 
 export const DEFAULT_TICKER =
   'Voting is open · 9 records in the crate · Submitters stay anonymous until the reveal'
+
+/* ---- The reveal -----------------------------------------------------------
+ * What the crate looked like once voting closed. Submitters come off the
+ * records here and the liner notes get their bylines back.
+ *
+ * The totals are internally consistent: nine listeners with ten points each is
+ * ninety points on the floor, and they sum to ninety. Your own pick lands
+ * mid-table on purpose -- winning or coming last are both less interesting
+ * than finding out you were about average.
+ */
+export const YOU = 'Jason H.'
+
+export const RESULTS = [
+  { id: 'a2', by: 'Marcus',  points: 17 },
+  { id: 'a1', by: 'Priya',   points: 14 },
+  { id: 'a9', by: 'Hal',     points: 13 },
+  { id: 'a5', by: 'Theo',    points: 11 },
+  { id: 'a4', by: YOU,       points: 10, mine: true },
+  { id: 'a3', by: 'Dee',     points: 9 },
+  { id: 'a8', by: 'Soph',    points: 7 },
+  { id: 'a7', by: 'Rob',     points: 5 },
+  { id: 'a6', by: 'Nina',    points: 4 },
+]
+
+// Liner notes other people left, which only get a name attached now.
+export const NOTES = {
+  a2: [
+    { by: 'Dee', text: "Seven notes. Seven. And a stadium full of people who cannot play a note will hum it back at you." },
+    { by: 'Nina', text: 'Put this on in a pub and watch the room change temperature.' },
+  ],
+  a1: [{ by: 'Hal', text: 'He wrote it as a warm-up exercise he was embarrassed by. Everything good is an accident.' }],
+  a9: [{ by: 'Priya', text: 'Not the showiest thing he did, which is exactly why it is the one I keep going back to.' }],
+  a4: [
+    { by: 'Marcus', text: 'Bold to bring the Beatles to a lick round. Respect. Did not vote for it.' },
+    { by: 'Theo', text: 'That riff is the whole song and the song is two minutes fifty. No notes. Well, three points.' },
+  ],
+  a5: [{ by: 'Soph', text: 'The first thing anyone learns and the last thing anyone admits to loving.' }],
+  a6: [{ by: 'Rob', text: 'Criminally short. I wanted another four minutes of it.' }],
+}
+
+export const CLOSED_AT = 'Sunday, 9:00 PM'

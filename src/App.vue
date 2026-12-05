@@ -1,17 +1,30 @@
 <script setup>
 /*
- * Owns the one piece of top-level state: whether the voting round is open,
- * and relays the two moments where the screens talk to each other.
+ * Which screen is up, and the handful of moments where screens talk to
+ * each other.
  *
- * The splash stays mounted either way -- see the note in SplashScreen.vue.
+ * A plain view switch rather than vue-router, on purpose: the splash has to
+ * stay mounted so the encore can re-parent .stage into its fixed overlay, so a
+ * router would need the splash deliberately outside the router-view. There is
+ * also no backend yet, so a shareable URL would be a URL that lies -- it would
+ * deep-link into sample state that resets on reload. Worth revisiting when
+ * either of those stops being true.
  */
 import { ref } from 'vue'
 import LogoDefs from './components/LogoDefs.vue'
 import SplashScreen from './components/splash/SplashScreen.vue'
 import VotingRound from './components/round/VotingRound.vue'
+import RevealPage from './components/reveal/RevealPage.vue'
 
-const inApp = ref(false)
+const view = ref('splash')        // 'splash' | 'round' | 'reveal'
 const splash = ref(null)
+const yourVotes = ref({})         // carried from the round into the reveal
+
+function toReveal(votes) {
+  yourVotes.value = { ...votes }
+  view.value = 'reveal'
+  window.scrollTo(0, 0)
+}
 </script>
 
 <template>
@@ -19,14 +32,21 @@ const splash = ref(null)
 
   <SplashScreen
     ref="splash"
-    :in-app="inApp"
-    @enter-app="inApp = true"
-    @leave-app="inApp = false"
+    :in-app="view !== 'splash'"
+    @enter-app="view = 'round'"
+    @leave-app="view = 'splash'"
   />
 
   <VotingRound
-    v-if="inApp"
+    v-if="view === 'round'"
     @locked="splash?.encore()"
     @replay="splash?.replay()"
+    @reveal="toReveal"
+  />
+
+  <RevealPage
+    v-else-if="view === 'reveal'"
+    :your-votes="yourVotes"
+    @back="view = 'round'"
   />
 </template>

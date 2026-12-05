@@ -24,14 +24,16 @@ src/
 ├── App.vue                     is the round open? relays the two cross-screen moments
 ├── assets/
 │   ├── tokens.css              the palette and the halftone utility
+│   ├── cards.css               card chrome shared by the crate and the reveal
 │   ├── base.css                document-level reset
 │   └── animations.css          shared @keyframes
 ├── components/
 │   ├── LogoDefs.vue            the wordmark's paths, mounted once per document
 │   ├── TheLogo.vue             the stacked ghost/ink mark
 │   ├── splash/                 SplashScreen, RockerScene
-│   └── round/                  StationBar, CrateShot, TunerDial, RecordCard,
-│                               PointsPanel, VuMeter, LockStamp, VotingRound
+│   ├── round/                  StationBar, CrateShot, TunerDial, RecordCard,
+│   │                           PointsPanel, VuMeter, LockStamp, VotingRound
+│   └── reveal/                 RevealPage, RevealCard
 ├── composables/
 │   ├── useSplashStage.js       the splash's 60fps timeline
 │   └── useVotingRound.js       points, liner notes, lock-in, persistence
@@ -61,6 +63,16 @@ deliberately only on the record sleeves and the VU face.
 **Keyframes are global.** Vue localises `@keyframes` declared inside
 `<style scoped>`, so a keyframe defined in one component cannot be referenced
 from another. Anything shared goes in `animations.css`.
+
+**A look two components share cannot live in either of them.** Every component
+uses `<style scoped>`, so the crate's card styling is invisible to the reveal's
+and vice versa — the same root cause as keyframes being global. Anything that
+must stay identical across components goes in `cards.css`, which is unscoped and
+holds exactly one rule plus the sticker: *the border is always ink; the offset
+shadow carries state* — ink at rest, `--hot` voted, `--punch` yours, `--sun`
+won. Sizes, grids and a card's own geometry stay with the component that owns
+them. Duplicating the chrome instead looks cheaper and is not: it forks the
+moment either page changes.
 
 **Declare the resting state; let keyframes carry only the movement.** If how a
 thing looks *at rest* exists only inside `@keyframes`, it breaks twice over. The

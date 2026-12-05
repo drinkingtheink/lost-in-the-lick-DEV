@@ -25,9 +25,13 @@ defineProps({
 </script>
 
 <template>
-  <article class="result" :class="{ mine, top: place === 1 }" :style="{ '--label': ink }">
-    <span v-if="place === 1" class="crown">TOP OF THE PILE</span>
-    <span v-else-if="mine" class="crown yours">YOUR PICK</span>
+  <article
+    class="result card"
+    :class="{ mine, 'is-mine': mine && place !== 1, top: place === 1, 'is-top': place === 1 }"
+    :style="{ '--label': ink }"
+  >
+    <span v-if="place === 1" class="card-sticker is-top">TOP OF THE PILE</span>
+    <span v-else-if="mine" class="card-sticker">YOUR PICK</span>
 
     <div class="place"><span>{{ String(place).padStart(2, '0') }}</span></div>
 
@@ -62,21 +66,8 @@ defineProps({
   --label: var(--hot);
   --label-tint: color-mix(in srgb, var(--label) 20%, var(--white));
   position: relative; display: grid; grid-template-columns: 54px 104px minmax(0, 1fr);
-  gap: 16px; align-items: start;
-  background: var(--white); border: 3px solid var(--ink); border-radius: 10px;
-  padding: 16px; box-shadow: 5px 5px 0 var(--ink);
+  gap: 16px; align-items: start; padding: 16px;
 }
-/* the crate's rule: border always ink, the offset shadow carries the state */
-.result.top { box-shadow: 5px 5px 0 var(--sun); }
-.result.mine { box-shadow: 5px 5px 0 var(--punch); }
-
-.crown {
-  position: absolute; top: -13px; right: 12px; z-index: 5;
-  background: var(--sun); color: var(--ink); font: 700 11px/1 "Work Sans", sans-serif;
-  letter-spacing: .14em; padding: 7px 10px; border: 2px solid var(--ink); border-radius: 3px;
-  transform: rotate(3deg); box-shadow: 2px 2px 0 var(--ink);
-}
-.crown.yours { background: var(--punch); color: var(--white); }
 
 .place {
   font-family: "Alfa Slab One", Rockwell, Georgia, serif; font-size: 34px; line-height: 1;

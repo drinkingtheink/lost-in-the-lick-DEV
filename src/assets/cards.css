@@ -1,0 +1,30 @@
+/* Shared card chrome.
+   Unscoped on purpose. Every component uses <style scoped>, so a look cannot
+   be shared between them -- the crate and the reveal would each keep their own
+   copy and drift apart. This is the same root cause as the note about
+   keyframes being global: scoping.
+
+   Only the rule that must stay consistent lives here. Sizes, grids and the
+   record's own geometry stay with the component that owns them.
+
+   THE RULE: the border is always ink. The offset shadow is what carries state. */
+
+.card {
+  background: var(--white);
+  border: 3px solid var(--ink);
+  border-radius: 10px;
+  box-shadow: 5px 5px 0 var(--ink);
+}
+.card.is-voted { box-shadow: 5px 5px 0 var(--hot); }   /* you put points on it */
+.card.is-mine  { box-shadow: 5px 5px 0 var(--punch); } /* yours, and only yours */
+.card.is-top   { box-shadow: 5px 5px 0 var(--sun); }   /* won the round */
+
+/* A sticker slapped on the corner, rather than printed with the card. */
+.card-sticker {
+  position: absolute; top: -13px; right: 12px; z-index: 5;
+  font: 700 11px/1 "Work Sans", sans-serif; letter-spacing: .14em;
+  padding: 7px 10px; border: 2px solid var(--ink); border-radius: 3px;
+  transform: rotate(3deg); box-shadow: 2px 2px 0 var(--ink);
+  background: var(--punch); color: var(--white);
+}
+.card-sticker.is-top { background: var(--sun); color: var(--ink); }

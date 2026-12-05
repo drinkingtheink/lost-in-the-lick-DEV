@@ -25,11 +25,11 @@ const disabled = computed(() => props.track.mine || props.locked)
 
 <template>
   <article
-    class="track"
-    :class="{ mine: track.mine, voted: points > 0, spinning }"
+    class="track card"
+    :class="{ mine: track.mine, 'is-mine': track.mine, voted: points > 0, 'is-voted': points > 0, spinning }"
     :style="{ '--label': ink }"
   >
-    <span v-if="track.mine" class="sticker">YOUR PICK</span>
+    <span v-if="track.mine" class="card-sticker">YOUR PICK</span>
 
     <div class="sleeve">
       <div class="deck"><div class="disc"><span class="hole"></span></div></div>
@@ -88,9 +88,7 @@ const disabled = computed(() => props.track.mine || props.locked)
 <style scoped>
 .track { --label: var(--hot); --label-tint: color-mix(in srgb, var(--label) 20%, var(--white));
   position: relative; display: grid; grid-template-columns: 154px minmax(0, 1fr); gap: 16px; align-items: start;
-  background: var(--white); border: 3px solid var(--ink); border-radius: 10px; padding: 14px; box-shadow: 5px 5px 0 var(--ink);
-  transition: transform .15s, box-shadow .15s; }
-.track.voted { box-shadow: 5px 5px 0 var(--hot); }
+  padding: 14px; transition: transform .15s, box-shadow .15s; }
 .sleeve { position: relative; width: 128px; height: 128px; }
 .jacket { position: absolute; inset: 0; background: var(--khaki); border: 3px solid var(--ink); border-radius: 4px; z-index: 2;
   background-image: radial-gradient(circle at 50% 50%, transparent 0 21px, var(--ink) 21px 23px, transparent 23px),
@@ -192,11 +190,6 @@ h3 { font-family: "Alfa Slab One", Rockwell, "Roboto Slab", Georgia, serif; font
    The border stays ink, as on every card: the offset shadow is what carries
    state here (ink at rest, --hot once voted), so yours reads as punch the same
    way, and the sticker does the shouting. */
-.mine { box-shadow: 5px 5px 0 var(--punch); }
-.sticker { position: absolute; top: -13px; right: 12px; z-index: 5;
-  background: var(--punch); color: var(--white); font: 700 11px/1 "Work Sans", sans-serif;
-  letter-spacing: .14em; padding: 7px 10px; border: 2px solid var(--ink); border-radius: 3px;
-  transform: rotate(3deg); box-shadow: 2px 2px 0 var(--ink); }
 /* the controls are absent on this card; say why, rather than leaving a hole */
 .yours { margin: 12px 0 0; font: 600 13px/1.35 "Work Sans", sans-serif; color: var(--sepia); }
 .yours b { color: var(--punch); font-weight: 700; }

@@ -1,0 +1,80 @@
+<script setup>
+/*
+ * Points spent, read as a VU meter. Ticks and zone arcs are computed from the
+ * same polar geometry the needle sweeps through: -50deg at zero, +50deg at
+ * full budget, radius 120 from (150, 150).
+ */
+import { computed } from 'vue'
+import { BUDGET } from '../../data/tracks.js'
+
+const props = defineProps({ spent: { type: Number, required: true } })
+
+const polar = (v, r) => {
+  const a = (-50 + v * 10) * Math.PI / 180
+  return [150 + Math.sin(a) * r, 150 - Math.cos(a) * r]
+}
+
+const ticks = computed(() => {
+  const out = []
+  for (let v = 0; v <= BUDGET; v++) {
+    const [x, y] = polar(v, 120)
+    const [x2, y2] = polar(v, v % 5 ? 108 : 102)
+    out.push({ kind: 'line', x1: x.toFixed(1), y1: y.toFixed(1), x2: x2.toFixed(1), y2: y2.toFixed(1) })
+    if (v % 2 === 0) {
+      const [tx, ty] = polar(v, 88)
+      out.push({
+        kind: 'text', v, x: tx.toFixed(1), y: (ty + 5).toFixed(1),
+        fill: v >= 8 ? '#ff4f2e' : v >= 6 ? '#9a6b10' : '#0b6b66',
+      })
+    }
+  }
+  return out
+})
+
+const arc = (from, to, r) => {
+  const [x1, y1] = polar(from, r)
+  const [x2, y2] = polar(to, r)
+  return `M${x1.toFixed(1)} ${y1.toFixed(1)} A${r} ${r} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)}`
+}
+
+const zones = computed(() => [
+  { d: arc(0, 6, 130), stroke: '#0f8a84' },
+  { d: arc(6, 8, 130), stroke: '#ffc53a' },
+  { d: arc(8, BUDGET, 130), stroke: '#ff4f2e' },
+])
+const rail = computed(() => arc(0, BUDGET, 120))
+const angle = computed(() => -50 + props.spent * 10)
+</script>
+
+<template>
+  <div class="vu ht" aria-hidden="true">
+    <svg viewBox="0 0 300 172">
+      <!-- zones, the way a real VU is banded: teal while you've points in hand,
+           gold as you close in, orange at the line -->
+      <g fill="none" stroke-width="9" stroke-linecap="butt">
+        <path v-for="z in zones" :key="z.stroke" :d="z.d" :stroke="z.stroke" />
+      </g>
+      <path :d="rail" fill="none" stroke="#3a352b" stroke-width="2" />
+      <g stroke="#0c0c0c" stroke-width="3" font-family="Work Sans, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="middle">
+        <template v-for="(t, i) in ticks" :key="i">
+          <line v-if="t.kind === 'line'" :x1="t.x1" :y1="t.y1" :x2="t.x2" :y2="t.y2" />
+          <text v-else :x="t.x" :y="t.y" stroke="none" :fill="t.fill">{{ t.v }}</text>
+        </template>
+      </g>
+      <text x="150" y="118" text-anchor="middle" font-family="Alfa Slab One, Rockwell, Georgia, serif" font-size="22" fill="#0c0c0c">VU</text>
+      <g class="needle" :style="{ transform: `rotate(${angle}deg)` }">
+        <path d="M150 150 L150 36" stroke="#0c0c0c" stroke-width="3" stroke-linecap="round" />
+      </g>
+      <circle cx="150" cy="150" r="13" fill="#0c0c0c" />
+      <circle cx="150" cy="150" r="5" fill="#ff4f2e" />
+    </svg>
+  </div>
+</template>
+
+<style scoped>
+.vu { position: relative; background: #f6e9c9; border-radius: 10px; border: 3px solid var(--ink-3);
+  box-shadow: inset 0 0 calc(18px + 13px * var(--heat, 0)) rgba(150, 62, 10, calc(.25 + .28 * var(--heat, 0)));
+  transition: box-shadow .6s ease-out; --ht: rgba(12, 12, 12, .13); }
+.vu svg { display: block; width: 100%; height: auto; }
+.needle { transform-origin: 150px 150px; transition: transform .7s cubic-bezier(.3, 1.7, .5, 1); }
+</style>

@@ -32,8 +32,9 @@ const disabled = computed(() => props.track.mine || props.locked)
     <span v-if="track.mine" class="sticker">YOUR PICK</span>
 
     <div class="sleeve">
-      <div class="disc"><span class="hole"></span></div>
+      <div class="deck"><div class="disc"><span class="hole"></span></div></div>
       <div class="jacket ht" :data-cat="cat"></div>
+      <div class="arm" aria-hidden="true"><i></i></div>
     </div>
 
     <div>
@@ -94,18 +95,68 @@ const disabled = computed(() => props.track.mine || props.locked)
     linear-gradient(var(--ink) 0 9px, var(--label) 9px 16px, var(--ink) 16px 18px, transparent 18px); overflow: hidden;
   --ht: rgba(12, 12, 12, .17); --ht-fade: linear-gradient(to bottom, transparent, #000 85%); }
 .jacket::after { content: attr(data-cat); position: absolute; left: 6px; bottom: 5px; font: 700 10px/1 "Work Sans", sans-serif; letter-spacing: .08em; }
-.disc { position: absolute; width: 118px; height: 118px; top: 5px; left: 22px; border-radius: 50%; z-index: 1;
+/* THE DECK. Hitting Spin it pulls the record clear of the sleeve and plays it.
+   Two layers on purpose: .deck owns where the record sits and its wobble,
+   .disc owns nothing but the rotation, so the two transforms never fight. */
+.deck { position: absolute; width: 118px; height: 118px; top: 5px; left: 22px; z-index: 1;
+  transition: left .45s cubic-bezier(.3, 1.4, .5, 1), filter .3s, z-index 0s; }
+.track:hover .deck, .track.spinning .deck { left: 34px; }
+/* once it is out it rides ON the sleeve rather than behind it -- held back a
+   moment so it rises only after it has cleared the opening */
+.track.spinning .deck { z-index: 3; filter: drop-shadow(2px 3px 0 rgba(12, 12, 12, .22));
+  transition: left .45s cubic-bezier(.3, 1.4, .5, 1), filter .3s, z-index 0s .18s;
+  animation: wobble 1.8s linear infinite; }
+
+.disc { position: absolute; inset: 0; border-radius: 50%;
   background: radial-gradient(circle, var(--label-tint) 0 20px, var(--label) 20px 22px, var(--label-tint) 22px 33px, var(--ink) 33px 34px,
     #151515 34px, #151515 100%), repeating-radial-gradient(circle, #222 0 1px, #111 1px 3px);
-  background-blend-mode: normal; box-shadow: 0 0 0 2px var(--ink); transition: left .45s cubic-bezier(.3, 1.4, .5, 1); }
+  background-blend-mode: normal; box-shadow: 0 0 0 2px var(--ink); }
 .disc::before { content: ""; position: absolute; inset: 0; border-radius: 50%;
   background: repeating-radial-gradient(circle, transparent 0 34px, rgba(255,255,255,.06) 34px 35px, transparent 35px 37px); }
 .disc::after { content: "PROMO"; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-12deg);
   font: 700 8px/1 "Work Sans", sans-serif; letter-spacing: .12em; color: var(--ink); }
-.hole { position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px; border-radius: 50%; background: var(--ink); }
-.track:hover .disc, .track.spinning .disc { left: 34px; }
+.hole { position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px; border-radius: 50%; background: var(--ink);
+  transition: background .3s, box-shadow .3s; }
+/* brass spindle once it is on the deck */
+.track.spinning .hole { background: var(--sun); box-shadow: 0 0 0 1.5px var(--ink); }
 .track.spinning .disc { animation: spin 1.8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
+/* A plain black circle gives no sign it is turning, so the record is pressed
+   fractionally off-centre: one wobble per revolution, exactly as a warped
+   pressing behaves. This is what actually sells the spin. */
+@keyframes wobble {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(1.1px, -.7px); }
+  50% { transform: translate(0, 1.1px); }
+  75% { transform: translate(-1.1px, -.4px); }
+  100% { transform: translate(0, 0); }
+}
+
+/* the sleeve is set aside once the record is out of it */
+.jacket { transition: transform .45s cubic-bezier(.3, 1.3, .5, 1); }
+.track.spinning .jacket { transform: translate(-9px, 3px) rotate(-5deg); }
+
+/* THE TONEARM. The source art is a black silhouette, which would disappear on a
+   black record, so it drives a mask instead of being drawn: the fill underneath
+   is ours. Cartridge in --hot (the live ink, and the end actually in the groove),
+   tube in --paper so it reads over the vinyl, base in --ink where it meets the
+   white card. The ink outline is a drop-shadow on the parent, which sees the
+   masked child rather than the untouched box. Pivot sits at the sleeve's
+   bottom-right, clear of the record's edge, the way a real one does. */
+.arm { position: absolute; left: 99%; top: 22.6%; width: 17.7%; height: 91.4%;
+  transform-origin: 50% 88%; transform: rotate(18deg); opacity: 0; z-index: 4; pointer-events: none;
+  filter: drop-shadow(0 0 1px var(--ink)) drop-shadow(0 0 1px var(--ink)); transition: opacity .3s; }
+.arm i { display: block; width: 100%; height: 100%;
+  background: linear-gradient(to bottom, var(--hot) 0 13%, var(--paper) 13% 80%, var(--ink) 80%);
+  -webkit-mask: url("/img/tonearm.png") center / 100% 100% no-repeat;
+  mask: url("/img/tonearm.png") center / 100% 100% no-repeat; }
+.track.spinning .arm { opacity: 1;
+  animation: armDrop .6s cubic-bezier(.3, 1.4, .5, 1) both, armTrack 70s linear .6s forwards; }
+.track.spinning .arm i { animation: bob 1.8s ease-in-out infinite; }
+@keyframes armDrop { from { transform: rotate(18deg); } to { transform: rotate(0deg); } }
+/* and then it creeps inward across the side, like a side actually playing */
+@keyframes armTrack { from { transform: rotate(0deg); } to { transform: rotate(-12deg); } }
+@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(.7px); } }
 
 .meta { font: 700 11px/1 "Work Sans", sans-serif; letter-spacing: .12em; color: var(--sepia); text-transform: uppercase; }
 h3 { font-family: "Alfa Slab One", Rockwell, "Roboto Slab", Georgia, serif; font-weight: 400;
@@ -133,9 +184,9 @@ h3 { font-family: "Alfa Slab One", Rockwell, "Roboto Slab", Georgia, serif; font
 @media (max-width: 600px) {
   .track { grid-template-columns: 108px minmax(0, 1fr); gap: 10px; padding: 12px; }
   .sleeve { width: 92px; height: 92px; }
-  .disc { width: 84px; height: 84px; top: 4px; left: 14px;
-    background: radial-gradient(circle, var(--label-tint) 0 14px, var(--label) 14px 16px, var(--label-tint) 16px 23px, var(--ink) 23px 24px, #151515 24px); }
-  .track:hover .disc, .track.spinning .disc { left: 22px; }
+  .deck { width: 84px; height: 84px; top: 4px; left: 14px; }
+  .track:hover .deck, .track.spinning .deck { left: 22px; }
+  .disc { background: radial-gradient(circle, var(--label-tint) 0 14px, var(--label) 14px 16px, var(--label-tint) 16px 23px, var(--ink) 23px 24px, #151515 24px); }
   .disc::after { display: none; }
   .jacket { background-image: radial-gradient(circle at 50% 50%, transparent 0 15px, var(--ink) 15px 17px, transparent 17px),
     linear-gradient(var(--ink) 0 7px, var(--label) 7px 12px, var(--ink) 12px 14px, transparent 14px); }

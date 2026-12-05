@@ -100,6 +100,12 @@ const angle = computed(() => -50 + props.spent * 10)
 /* The last point or two. The housing stays put -- only the arm hunts, the way a
    real needle does when the signal is pinned -- and the face is lit red from
    inside, so the urgency reads even in a still frame. */
-.vu.on-the-line { animation: faceHeat 1.15s ease-in-out infinite; }
+/* The lit state is declared as well as animated. faceHeat overrides it while it
+   runs; with animations suppressed this is what remains, so the urgency still
+   reads -- which was the whole point of lighting the face rather than only
+   moving the needle. */
+.vu.on-the-line { background-color: #f4ddb2;
+  box-shadow: inset 0 0 46px rgba(205, 45, 10, .72), inset 0 0 14px rgba(255, 90, 40, .45);
+  animation: faceHeat 1.15s ease-in-out infinite; }
 .vu.on-the-line .needle { animation: needleHunt .09s linear infinite; transition: none; }
 </style>

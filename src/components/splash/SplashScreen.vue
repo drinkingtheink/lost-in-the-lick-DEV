@@ -128,4 +128,9 @@ defineExpose({ encore: stage.encore, replay: stage.replay })
 .iris.on :deep(.line) { animation: slam .55s cubic-bezier(.2, 1.6, .4, 1) both; }
 .iris.on :deep(.l2) { animation-delay: .16s; }
 .iris.on :deep(.l3) { animation-delay: .3s; }
+/* The lines are hidden until the slam reveals them, so with animations
+   suppressed the iris filled the screen with nothing on it. */
+@media (prefers-reduced-motion: reduce) {
+  .iris.on :deep(.line) { opacity: 1; }
+}
 </style>

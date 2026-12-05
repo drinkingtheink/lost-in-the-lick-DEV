@@ -28,6 +28,12 @@ defineProps({
   color: #ffb38f; font: 600 14px/1 "Work Sans", sans-serif; letter-spacing: .06em; padding: 9px 0; white-space: nowrap; }
 .ticker span { display: inline-block; padding-left: 100%; animation: tick 16s linear infinite; }
 @keyframes tick { to { transform: translateX(-100%); } }
+/* The text starts parked off to the right and only the scroll walks it into
+   view, so with animations suppressed the ticker read as an empty box. Park it
+   at the left instead and let overflow clip whatever does not fit. */
+@media (prefers-reduced-motion: reduce) {
+  .ticker span { padding-left: 0; }
+}
 .who { flex: none; width: 38px; height: 38px; border-radius: 50%; background: var(--khaki); color: var(--ink);
   display: grid; place-items: center; font: 700 14px/1 "Work Sans", sans-serif; border: 2px solid var(--white); }
 

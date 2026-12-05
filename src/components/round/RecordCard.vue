@@ -69,6 +69,8 @@ const disabled = computed(() => props.track.mine || props.locked)
         </div>
       </div>
 
+      <p v-if="track.mine" class="yours"><b>Your submission.</b> The rest of the crate decides this one.</p>
+
       <details v-if="!track.mine" class="note" :open="!!note">
         <summary>Leave a liner note</summary>
         <textarea
@@ -180,9 +182,24 @@ h3 { font-family: "Alfa Slab One", Rockwell, "Roboto Slab", Georgia, serif; font
 .note summary { cursor: pointer; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; width: max-content; min-height: 28px; }
 .note textarea { width: 100%; margin-top: 6px; min-height: 64px; font: 16px/1.4 "Work Sans", sans-serif; padding: 8px 10px;
   border: 2px solid var(--ink); border-radius: 6px; background: var(--paper); resize: vertical; }
-.mine { background: var(--khaki); }
-.sticker { position: absolute; top: -12px; right: 14px; background: var(--ink); color: var(--white); font: 700 11px/1 "Work Sans", sans-serif;
-  letter-spacing: .12em; padding: 6px 9px; border-radius: 4px; transform: rotate(3deg); }
+/* YOUR OWN SUBMISSION. It was khaki, which read as greyed-out -- and since the
+   sleeve is khaki too, the record dissolved into the card. It is not disabled:
+   it is in the running, you just do not get a say on it. So it keeps the same
+   white stock as every other card and is marked instead in --punch, the one ink
+   tokens.css holds back for you. The record's own label is already pressed in
+   punch, so pulling it out on hover pays the mark off.
+
+   The border stays ink, as on every card: the offset shadow is what carries
+   state here (ink at rest, --hot once voted), so yours reads as punch the same
+   way, and the sticker does the shouting. */
+.mine { box-shadow: 5px 5px 0 var(--punch); }
+.sticker { position: absolute; top: -13px; right: 12px; z-index: 5;
+  background: var(--punch); color: var(--white); font: 700 11px/1 "Work Sans", sans-serif;
+  letter-spacing: .14em; padding: 7px 10px; border: 2px solid var(--ink); border-radius: 3px;
+  transform: rotate(3deg); box-shadow: 2px 2px 0 var(--ink); }
+/* the controls are absent on this card; say why, rather than leaving a hole */
+.yours { margin: 12px 0 0; font: 600 13px/1.35 "Work Sans", sans-serif; color: var(--sepia); }
+.yours b { color: var(--punch); font-weight: 700; }
 
 @media (max-width: 600px) {
   .track { grid-template-columns: 108px minmax(0, 1fr); gap: 10px; padding: 12px; }

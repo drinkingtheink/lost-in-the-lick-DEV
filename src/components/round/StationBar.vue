@@ -1,5 +1,26 @@
 <script setup>
+/*
+ * The station bar, and the app's navigation.
+ *
+ * The nav arrives by inject rather than props: it is on every inner screen, so
+ * prop-drilling `current` and a handler through three unrelated pages would be
+ * three copies of plumbing none of them care about. App.vue provides it.
+ *
+ * The default is null so the pages still render on their own -- a scratch
+ * harness that mounts one page without App.vue gets a bar with no nav rather
+ * than a crash.
+ */
+import { computed, inject } from 'vue'
 import TheLogo from '../TheLogo.vue'
+
+const nav = inject('litl-nav', null)
+const current = computed(() => nav?.current.value)
+
+const LINKS = [
+  { view: 'round', label: 'The crate' },
+  { view: 'reveal', label: 'Reveal' },
+  { view: 'standings', label: 'Standings' },
+]
 
 defineProps({
   ticker: { type: String, required: true },
@@ -11,6 +32,17 @@ defineProps({
   <header class="bar">
     <TheLogo class="mark" phase="still" />
     <div class="onair" aria-hidden="true"><i></i><span>ON AIR</span></div>
+
+    <nav v-if="nav" class="nav" aria-label="Sections">
+      <button
+        v-for="l in LINKS"
+        :key="l.view"
+        type="button"
+        :class="{ on: current === l.view }"
+        :aria-current="current === l.view ? 'page' : undefined"
+        @click="nav.go(l.view)"
+      >{{ l.label }}</button>
+    </nav>
     <div class="ticker" aria-live="polite"><span>{{ ticker }}</span></div>
     <div class="who" title="You">{{ initials }}</div>
   </header>
@@ -24,6 +56,19 @@ defineProps({
   padding: 7px 10px; border: 2px solid var(--hot); border-radius: 6px; color: var(--hot); flex: none; }
 .onair i { width: 10px; height: 10px; border-radius: 50%; background: var(--hot); box-shadow: 0 0 10px var(--hot); animation: lamp 1.6s ease-in-out infinite; }
 @keyframes lamp { 50% { opacity: .35; box-shadow: none; } }
+/* Where you are and where else you can go. Marked with colour AND an underline,
+   so it does not rely on colour alone. */
+.nav { display: flex; gap: 2px; flex: none; }
+.nav button { appearance: none; background: none; border: 0; cursor: pointer; position: relative;
+  font: 700 12px/1 "Work Sans", sans-serif; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--khaki); padding: 10px 11px; border-radius: 5px; white-space: nowrap;
+  transition: color .15s, background .15s; }
+.nav button:hover { color: var(--white); background: rgba(255, 253, 247, .09); }
+.nav button.on { color: var(--hot); }
+.nav button.on::after { content: ""; position: absolute; left: 11px; right: 11px; bottom: 3px;
+  height: 2px; background: var(--hot); border-radius: 2px; }
+.nav button:focus-visible { outline: 2px solid var(--hot); outline-offset: 2px; }
+
 .ticker { flex: 1; min-width: 0; overflow: hidden; background: var(--ink-2); border: 2px solid var(--ink-3); border-radius: 6px;
   color: #ffb38f; font: 600 14px/1 "Work Sans", sans-serif; letter-spacing: .06em; padding: 9px 0; white-space: nowrap; }
 .ticker span { display: inline-block; padding-left: 100%; animation: tick 16s linear infinite; }
@@ -37,9 +82,16 @@ defineProps({
 .who { flex: none; width: 38px; height: 38px; border-radius: 50%; background: var(--khaki); color: var(--ink);
   display: grid; place-items: center; font: 700 14px/1 "Work Sans", sans-serif; border: 2px solid var(--white); }
 
+/* The ticker is decorative and the nav is not, so the ticker goes first. */
+@media (max-width: 860px) {
+  .ticker { display: none; }
+  .nav { flex: 1; justify-content: flex-end; }
+}
 @media (max-width: 600px) {
-  .bar { gap: 10px; }
+  .bar { gap: 8px; }
   .mark { height: 34px; }
   .onair span { display: none; }
+  .nav { gap: 0; }
+  .nav button { padding: 10px 7px; letter-spacing: .04em; font-size: 11px; }
 }
 </style>

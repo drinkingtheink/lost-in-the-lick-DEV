@@ -10,7 +10,7 @@
  * deep-link into sample state that resets on reload. Worth revisiting when
  * either of those stops being true.
  */
-import { ref } from 'vue'
+import { provide, ref } from 'vue'
 import LogoDefs from './components/LogoDefs.vue'
 import SplashScreen from './components/splash/SplashScreen.vue'
 import VotingRound from './components/round/VotingRound.vue'
@@ -25,6 +25,10 @@ function go(next) {
   view.value = next
   window.scrollTo(0, 0)           // these are long pages; never land mid-route
 }
+
+/* The station bar is on every inner screen and is where navigation lives, so
+   it injects this rather than each page passing it down. */
+provide('litl-nav', { current: view, go })
 
 function toReveal(votes) {
   yourVotes.value = { ...votes }

@@ -110,3 +110,26 @@
   40%,  59.9%  { stroke: var(--paper); }
   60%,  100%   { stroke: var(--ink); }
 }
+
+/* Page fade-in, shared by every full-screen view. Was declared inside
+   VotingRound's scoped block, which localised it -- so RevealPage's
+   `animation: appIn` referenced a keyframe that existed nowhere and silently
+   did nothing. Exactly the trap the README's "Keyframes are global" note warns
+   about, which is why it lives here now. */
+@keyframes appIn { from { opacity: 0; } to { opacity: 1; } }
+
+/* ---- The hottest track -----------------------------------------------------
+   The round winner on the reveal, given the same treatment as a points panel
+   with nothing left to spend. Both the card and the record it holds run hot. */
+
+@keyframes cardBlaze {
+  0%, 100% { box-shadow: 5px 5px 0 var(--sun),
+                         0 0 26px rgba(255, 140, 40, .5), 0 0 8px rgba(255, 197, 58, .35); }
+  50%      { box-shadow: 5px 5px 0 var(--sun),
+                         0 0 66px rgba(255, 110, 20, .92), 0 0 22px rgba(255, 197, 58, .7); }
+}
+/* the heat coming off the record itself */
+@keyframes discBlaze {
+  0%, 100% { opacity: .62; transform: scale(1); }
+  50%      { opacity: 1;   transform: scale(1.09); }
+}

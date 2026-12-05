@@ -8,6 +8,7 @@
  * record is out of its sleeve and the label now carries a name, which is the
  * whole point of the page.
  */
+import EmberSparks from '../EmberSparks.vue'
 defineProps({
   place: { type: Number, required: true },
   track: { type: Object, required: true },
@@ -30,6 +31,7 @@ defineProps({
     :class="{ mine, 'is-mine': mine && place !== 1, top: place === 1, 'is-top': place === 1 }"
     :style="{ '--label': ink }"
   >
+    <EmberSparks v-if="place === 1" />
     <span v-if="place === 1" class="card-sticker is-top">TOP OF THE PILE</span>
     <span v-else-if="mine" class="card-sticker">YOUR PICK</span>
 
@@ -67,6 +69,27 @@ defineProps({
   --label-tint: color-mix(in srgb, var(--label) 20%, var(--white));
   position: relative; display: grid; grid-template-columns: 54px 104px minmax(0, 1fr);
   gap: 16px; align-items: start; padding: 16px;
+}
+
+/* THE HOTTEST TRACK. Same language as a points panel with nothing left to
+   spend: a pulsing glow, sparks off the top edge, and heat coming off the
+   record. The lit state is declared as well as animated, so with motion
+   suppressed the winner still reads as hot rather than merely gold.
+   This restates the box-shadow that cards.css sets for .is-top, because it has
+   to carry the glow as well as the offset. */
+.result.top {
+  isolation: isolate;
+  box-shadow: 5px 5px 0 var(--sun), 0 0 34px rgba(255, 140, 40, .62), 0 0 10px rgba(255, 197, 58, .45);
+  animation: cardBlaze 1.5s ease-in-out infinite;
+  /* white sparks vanish on white stock, so the third ink goes hot here */
+  --spark-c: var(--hot);
+}
+/* heat off the record, behind it. .result.top is the stacking context, so a
+   negative z-index lands above the card's own background and below the disc. */
+.result.top .disc::after {
+  content: ""; position: absolute; inset: -20px; z-index: -1; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 150, 40, .85), rgba(255, 79, 46, .4) 52%, transparent 72%);
+  opacity: .8; animation: discBlaze 1.5s ease-in-out infinite;
 }
 
 .place {

@@ -49,7 +49,7 @@ defineProps({
       <p class="artist">{{ track.artist }} · {{ track.year }}</p>
 
       <div class="score">
-        <div class="bar"><i :style="{ width: Math.round(share * 100) + '%' }"></i></div>
+        <div class="share"><i :style="{ width: Math.round(share * 100) + '%' }"></i></div>
         <b>{{ points }}</b><span class="unit">pts</span>
         <span v-if="yourPoints" class="yours-gave">you gave {{ yourPoints }}</span>
       </div>
@@ -129,9 +129,13 @@ h3 { font-family: "Alfa Slab One", Rockwell, Georgia, serif; font-weight: 400;
 .artist { margin: 3px 0 0; font-weight: 600; font-size: 14px; color: var(--sepia); }
 
 .score { display: flex; align-items: baseline; gap: 8px; margin-top: 10px; }
-.bar { flex: 1; height: 10px; min-width: 40px; background: var(--paper-2);
+/* named .share, not .bar: StationBar's root element is <header class="bar">,
+   and a parent's scoped id lands on a child component's root. This component
+   does not render StationBar so it was never actually colliding, but the name
+   is a landmine for whoever moves this markup. */
+.share { flex: 1; height: 10px; min-width: 40px; background: var(--paper-2);
   border: 2px solid var(--ink); border-radius: 999px; overflow: hidden; align-self: center; }
-.bar i { display: block; height: 100%; background: var(--label); }
+.share i { display: block; height: 100%; background: var(--label); }
 .score b { font-family: "Alfa Slab One", Rockwell, Georgia, serif; font-weight: 400; font-size: 24px; }
 .unit { font: 700 11px/1 "Work Sans", sans-serif; letter-spacing: .1em;
   text-transform: uppercase; color: var(--sepia); }

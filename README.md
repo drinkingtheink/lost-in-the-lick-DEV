@@ -64,6 +64,14 @@ deliberately only on the record sleeves and the VU face.
 `<style scoped>`, so a keyframe defined in one component cannot be referenced
 from another. Anything shared goes in `animations.css`.
 
+**A parent's scoped CSS reaches its children's root elements.** Vue stamps the
+parent's scope id onto a child component's root as well as its own, so a class
+that is generic inside your component may not be generic in the tree. A
+`.bar { height: 8px }` written for a progress bar matched `StationBar`'s
+`<header class="bar">` and collapsed the site header from 68px to 24px — on one
+page only, which is what made it confusing. Name classes for what they are in
+the whole document, not just in the file you are editing.
+
 **A look two components share cannot live in either of them.** Every component
 uses `<style scoped>`, so the crate's card styling is invisible to the reveal's
 and vice versa — the same root cause as keyframes being global. Anything that

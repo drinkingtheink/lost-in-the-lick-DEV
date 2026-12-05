@@ -43,8 +43,10 @@ export function useVotingRound() {
   const heat = computed(() => (spent.value / BUDGET).toFixed(3))
   const canLock = computed(() => locked.value || left.value === 0)
 
-  // down to the last point or two: the panel starts straining to be spent
-  const onTheLine = computed(() => !locked.value && (left.value === 1 || left.value === 2))
+  // Down to the last couple of points, and still lit once the budget is fully
+  // placed -- that is the peak, not the end of it: everything is committed and
+  // the only thing left to do is lock in. It only settles once you actually do.
+  const onTheLine = computed(() => !locked.value && left.value <= 2)
 
   const leftLabel = computed(() => {
     if (locked.value) return 'points placed · locked in'

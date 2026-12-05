@@ -6,6 +6,7 @@
  */
 import { computed } from 'vue'
 import { MAX_PER } from '../../data/tracks.js'
+import LickBadge from '../LickBadge.vue'
 
 const props = defineProps({
   track: { type: Object, required: true },
@@ -44,7 +45,12 @@ const tilt = computed(() =>
     <span v-if="track.mine" class="card-sticker">YOUR PICK</span>
 
     <div class="sleeve">
-      <div class="deck"><div class="disc"><span class="hole"></span></div></div>
+      <div class="deck">
+        <div class="disc">
+          <LickBadge class="press" />
+          <span class="hole"></span>
+        </div>
+      </div>
       <div class="jacket ht" :data-cat="cat">
         <!-- priced up in biro once you have put something on it -->
         <span v-if="points > 0" class="price" :class="{ sure: points === MAX_PER }" aria-hidden="true">
@@ -172,9 +178,24 @@ const tilt = computed(() =>
   background-blend-mode: normal; box-shadow: 0 0 0 2px var(--ink); }
 .disc::before { content: ""; position: absolute; inset: 0; border-radius: 50%;
   background: repeating-radial-gradient(circle, transparent 0 34px, rgba(255,255,255,.06) 34px 35px, transparent 35px 37px); }
-.disc::after { content: "PROMO"; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-12deg);
-  font: 700 8px/1 "Work Sans", sans-serif; letter-spacing: .12em; color: var(--ink); }
+/* THE LABEL ART. This was the word PROMO. These arrive as blank white-label
+   promos and a promo label is exactly where a house mascot goes, so The Lick
+   stands on it in the record's own sleeve ink.
+
+   He is a child of .disc and comes before .hole in the markup, so the SPINDLE
+   PUNCHES THROUGH HIM -- label art on a real record is punched, not arranged
+   around the hole. The label is only 66px across, so there is nowhere on it
+   that clears the spindle AND leaves him big enough to read; the only question
+   is where a 6px dot does least harm. On his lower body it read as an open
+   mouth and on his waist as anatomy. The -66% drops it onto the trousers,
+   which is a plain block of colour that cannot be mistaken for a feature. */
+.disc .press { position: absolute; left: 50%; top: 50%; height: 46px; width: auto;
+  transform: translate(-50%, -66%); }
+/* Punched, not drawn. Sitting on a plain label the ink dot was self-evidently
+   the spindle hole; sitting on artwork it needed saying, and the thing that
+   says it is the ring of bare label showing through where the art was cut. */
 .hole { position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px; border-radius: 50%; background: var(--ink);
+  box-shadow: 0 0 0 1.5px var(--label-tint);
   transition: background .3s, box-shadow .3s; }
 /* brass spindle once it is on the deck */
 .track.spinning .hole { background: var(--sun); box-shadow: 0 0 0 1.5px var(--ink); }
@@ -259,7 +280,8 @@ h3 { font-family: "Alfa Slab One", Rockwell, "Roboto Slab", Georgia, serif; font
   .deck { width: 84px; height: 84px; top: 4px; left: 14px; }
   .track:hover .deck, .track.spinning .deck { left: 22px; }
   .disc { background: radial-gradient(circle, var(--label-tint) 0 14px, var(--label) 14px 16px, var(--label-tint) 16px 23px, var(--ink) 23px 24px, #151515 24px); }
-  .disc::after { display: none; }
+  /* the label is radius 23 here, not 33; 34px left him 0.4px off the vinyl */
+  .disc .press { height: 32px; }
   .price { top: 17px; right: 4px; min-width: 24px; padding: 1px 4px 2px; }
   .price b { font-size: 14px; }
   .price i { font-size: 7.5px; }

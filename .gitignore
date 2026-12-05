@@ -15,3 +15,10 @@
 *.psd
 *.sketch
 *.mov
+
+# build
+node_modules/
+dist/
+.vite/
+*.local
+npm-debug.log*

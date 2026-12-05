@@ -1,0 +1,36 @@
+/* Design tokens + the halftone utility. Global on purpose: both the splash
+   and the voting round draw from this one palette. Imported once in main.js. */
+
+:root {
+  /* paper + ink: the stock everything is printed on */
+  --paper: #f4ead3; --paper-2: #efe3c2; --khaki: #d8c79c; --khaki-d: #bfae80; --white: #fffdf7;
+  --ink: #0c0c0c; --ink-2: #1c1a16; --ink-3: #3a352b; --sepia: #6b5f43;
+  /* accents: a set of label inks. --hot still carries live/now and every action;
+     the rest are the colours a record can be pressed on, with --punch held back for you. */
+  --hot: #ff4f2e;    /* station orange */
+  --sun: #ffc53a;    /* dial gold     */
+  --punch: #d6265c;  /* label magenta */
+  --teal: #0f8a84;   /* needle teal   */
+  --olive: #7d8c3f;  /* sleeve olive  */
+  --sky: #6fb3c7;    /* dusty sky     */
+  --plum: #4a2550;   /* deep plum     */
+}
+
+/* HALFTONE  the splash sun's dot screen, carried through onto the record sleeves and the VU face.
+   Same pitch (16px) and density (1 dot per 256px2) as #dots, and tilted about the same,
+   but built as a 5-dot tile on the (2,1) lattice -> 26.6deg, which tiles on an axis-aligned
+   box. No transform, so --ht-fade reads in the host's own coordinates and lands where aimed.
+   Host must already be positioned; dots ride under the content on z-index -1.
+   Tune per host with --ht (the ink) and --ht-fade (a mask that thins the screen out). */
+.ht { isolation: isolate; }
+.ht::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit;
+  background-image:
+    radial-gradient(circle at 4.0px 4.0px, var(--ht, rgba(12, 12, 12, .18)) 2.6px, transparent 2.9px),
+    radial-gradient(circle at 18.3px 11.2px, var(--ht, rgba(12, 12, 12, .18)) 2.6px, transparent 2.9px),
+    radial-gradient(circle at 32.6px 18.3px, var(--ht, rgba(12, 12, 12, .18)) 2.6px, transparent 2.9px),
+    radial-gradient(circle at 11.2px 25.5px, var(--ht, rgba(12, 12, 12, .18)) 2.6px, transparent 2.9px),
+    radial-gradient(circle at 25.5px 32.6px, var(--ht, rgba(12, 12, 12, .18)) 2.6px, transparent 2.9px);
+  background-size: 35.78px 35.78px;
+  -webkit-mask-image: var(--ht-fade, none); mask-image: var(--ht-fade, none);
+}

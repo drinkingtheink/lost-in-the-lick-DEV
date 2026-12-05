@@ -10,7 +10,6 @@ import { computed } from 'vue'
 import StationBar from '../round/StationBar.vue'
 import { PLAYED, STANDINGS, ROUND, ROUNDS, YOU } from '../../data/tracks.js'
 
-defineEmits(['back'])
 
 const slots = Array.from({ length: ROUNDS }, (_, i) => i + 1)
 const promptFor = Object.fromEntries(PLAYED.map(r => [r.round, r.prompt]))
@@ -99,9 +98,6 @@ const remaining = ROUNDS - PLAYED.length
       </aside>
     </div>
 
-    <footer class="foot">
-      <button class="back" type="button" @click="$emit('back')">Back to the round</button>
-    </footer>
   </div>
 </template>
 
@@ -173,10 +169,6 @@ h1 em { font-style: normal; color: var(--teal); -webkit-text-stroke: 1.5px var(-
 .season dd b { font-family: "Alfa Slab One", Rockwell, Georgia, serif; font-weight: 400; font-size: 20px; color: var(--punch); }
 .season .note { margin: 0; font-size: 13px; color: var(--khaki); border-top: 1px solid rgba(255, 253, 247, .14); padding-top: 12px; }
 
-.foot { text-align: center; padding: 10px 16px 44px; }
-.back { background: none; border: 0; font: 600 14px/1 "Work Sans", sans-serif; text-decoration: underline;
-  cursor: pointer; color: var(--ink); min-height: 44px; }
-.back:focus-visible { outline: 3px solid var(--hot); outline-offset: 3px; }
 
 @media (max-width: 860px) {
   .main { grid-template-columns: minmax(0, 1fr); }

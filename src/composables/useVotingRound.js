@@ -4,6 +4,17 @@ import { BUDGET, MAX_PER, TRACKS, DEFAULT_TICKER } from '../data/tracks.js'
 const STORAGE_KEY = 'litl-round4'
 
 /*
+ * Whether this round has been locked in, without standing up the whole round.
+ * App.vue needs it to light the REVEAL nav item on first paint, and the key
+ * belongs to this module -- reading it anywhere else would duplicate it.
+ */
+export function resultsAreIn() {
+  try {
+    return !!JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null')?.locked
+  } catch { return false }
+}
+
+/*
  * The round's state: how many points sit on each record, your liner notes,
  * whether you have locked in, and which record is spinning.
  *

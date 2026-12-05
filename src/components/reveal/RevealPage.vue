@@ -19,7 +19,6 @@ const props = defineProps({
   yourVotes: { type: Object, default: () => ({}) },
 })
 
-defineEmits(['back'])
 
 const byId = Object.fromEntries(TRACKS.map(t => [t.id, t]))
 const top = RESULTS[0].points
@@ -101,9 +100,6 @@ const yourTop = computed(() => {
       </ol>
     </div>
 
-    <footer class="foot">
-      <button class="back" type="button" @click="$emit('back')">Back to the round</button>
-    </footer>
   </div>
 </template>
 
@@ -143,10 +139,6 @@ h1 em { font-style: normal; color: var(--sun); }
 
 .rundown { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; }
 
-.foot { text-align: center; padding: 10px 16px 48px; }
-.back { background: none; border: 0; font: 600 14px/1 "Work Sans", sans-serif;
-  text-decoration: underline; cursor: pointer; color: var(--ink); min-height: 44px; }
-.back:focus-visible { outline: 3px solid var(--hot); outline-offset: 2px; }
 
 @media (max-width: 860px) {
   .main { grid-template-columns: minmax(0, 1fr); }

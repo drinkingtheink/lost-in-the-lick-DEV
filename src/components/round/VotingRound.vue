@@ -15,7 +15,7 @@ import LockStamp from './LockStamp.vue'
 import { useVotingRound } from '../../composables/useVotingRound.js'
 import { TRACKS, LABEL_INK, catalogueNo } from '../../data/tracks.js'
 
-const emit = defineEmits(['locked', 'replay', 'reveal', 'standings'])
+const emit = defineEmits(['locked', 'lock-state', 'replay', 'reveal', 'standings'])
 
 // destructured so the template gets auto-unwrapped refs rather than r.x.value
 const {
@@ -53,6 +53,7 @@ function onLock() {
   clearTimeout(stampIn)
   clearTimeout(stampOut)
   stamped.value = false
+  emit('lock-state', locked.value)   // the nav lights up, and unlights again
   if (!locked.value) return
   emit('locked')                                       // bring him back on stage
   stampIn = setTimeout(() => { stamped.value = true }, 640)   // lands with him
@@ -128,13 +129,6 @@ onBeforeUnmount(() => { clearTimeout(stampIn); clearTimeout(stampOut) })
     </Teleport>
 
     <footer class="foot">
-      <!-- the lock-in stamp says SEE YOU AT THE REVEAL; this is where that goes -->
-      <button
-        v-if="locked"
-        class="to-reveal"
-        type="button"
-        @click="$emit('reveal', { ...pts })"
-      >The results are in — see the reveal</button>
       <button class="back" type="button" @click="$emit('replay')">Replay the intro</button>
     </footer>
   </div>
@@ -178,12 +172,6 @@ onBeforeUnmount(() => { clearTimeout(stampIn); clearTimeout(stampOut) })
 .crate.locked :deep(.track) { filter: saturate(.6); }
 
 .foot { text-align: center; padding: 30px 16px 40px; font-size: 13px; color: var(--sepia); }
-/* only appears once you are locked in, which is what the stamp promised */
-.to-reveal { display: block; margin: 0 auto 14px; min-height: 52px; padding: 0 28px; cursor: pointer;
-  border: 3px solid var(--ink); border-radius: 999px; background: var(--sun); color: var(--ink);
-  font: 400 19px/1 "Alfa Slab One", Rockwell, Georgia, serif; box-shadow: 4px 4px 0 var(--ink); }
-.to-reveal:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); }
-.to-reveal:focus-visible { outline: 3px solid var(--hot); outline-offset: 3px; }
 .back { background: none; border: 0; font: 600 14px/1 "Work Sans", sans-serif; text-decoration: underline; cursor: pointer; color: var(--ink); min-height: 44px; }
 .back:focus-visible { outline: 3px solid var(--hot); outline-offset: 2px; }
 

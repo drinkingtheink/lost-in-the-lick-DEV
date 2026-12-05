@@ -15,6 +15,7 @@ import TheLogo from '../TheLogo.vue'
 
 const nav = inject('litl-nav', null)
 const current = computed(() => nav?.current.value)
+const resultsIn = computed(() => !!nav?.resultsIn?.value)
 
 const LINKS = [
   { view: 'round', label: 'The crate' },
@@ -38,10 +39,13 @@ defineProps({
         v-for="l in LINKS"
         :key="l.view"
         type="button"
-        :class="{ on: current === l.view }"
+        :class="{ on: current === l.view, fresh: l.view === 'reveal' && resultsIn && current !== 'reveal' }"
         :aria-current="current === l.view ? 'page' : undefined"
         @click="nav.go(l.view)"
-      >{{ l.label }}</button>
+      >
+        {{ l.label }}<i v-if="l.view === 'reveal' && resultsIn && current !== 'reveal'" class="lamp"></i>
+        <span v-if="l.view === 'reveal' && resultsIn && current !== 'reveal'" class="sr"> — results are in</span>
+      </button>
     </nav>
     <div class="ticker" aria-live="polite"><span>{{ ticker }}</span></div>
     <div class="who" title="You">{{ initials }}</div>
@@ -64,6 +68,15 @@ defineProps({
   color: var(--khaki); padding: 10px 11px; border-radius: 5px; white-space: nowrap;
   transition: color .15s, background .15s; }
 .nav button:hover { color: var(--white); background: rgba(255, 253, 247, .09); }
+/* Results are waiting. The round's footer used to announce this, but it sat at
+   the bottom of a long crate while the stamp fired at the top; here it rides
+   the sticky bar on every screen. Same lamp language as ON AIR. */
+.nav button.fresh { color: var(--sun); }
+.lamp { width: 7px; height: 7px; margin-left: 6px; border-radius: 50%; display: inline-block;
+  background: var(--sun); box-shadow: 0 0 8px var(--sun); vertical-align: middle;
+  animation: lamp 1.6s ease-in-out infinite; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
 .nav button.on { color: var(--hot); }
 .nav button.on::after { content: ""; position: absolute; left: 11px; right: 11px; bottom: 3px;
   height: 2px; background: var(--hot); border-radius: 2px; }

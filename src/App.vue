@@ -15,11 +15,18 @@ import LogoDefs from './components/LogoDefs.vue'
 import SplashScreen from './components/splash/SplashScreen.vue'
 import VotingRound from './components/round/VotingRound.vue'
 import RevealPage from './components/reveal/RevealPage.vue'
+import { resultsAreIn } from './composables/useVotingRound.js'
 import StandingsPage from './components/standings/StandingsPage.vue'
 
 const view = ref('splash')        // 'splash' | 'round' | 'reveal' | 'standings'
 const splash = ref(null)
 const yourVotes = ref({})         // carried from the round into the reveal
+
+/* Whether the round has been locked in. A permanent REVEAL nav item looks the
+   same before and after voting closes, so the nav carries the announcement the
+   round's footer button used to make. Seeded from storage, because a reload
+   with a locked round still has results waiting. */
+const resultsIn = ref(resultsAreIn())
 
 function go(next) {
   view.value = next
@@ -28,7 +35,7 @@ function go(next) {
 
 /* The station bar is on every inner screen and is where navigation lives, so
    it injects this rather than each page passing it down. */
-provide('litl-nav', { current: view, go })
+provide('litl-nav', { current: view, go, resultsIn })
 
 function toReveal(votes) {
   yourVotes.value = { ...votes }
@@ -52,16 +59,10 @@ function toReveal(votes) {
     @replay="splash?.replay()"
     @reveal="toReveal"
     @standings="go('standings')"
+    @lock-state="resultsIn = $event"
   />
 
-  <RevealPage
-    v-else-if="view === 'reveal'"
-    :your-votes="yourVotes"
-    @back="go('round')"
-  />
+  <RevealPage v-else-if="view === 'reveal'" :your-votes="yourVotes" />
 
-  <StandingsPage
-    v-else-if="view === 'standings'"
-    @back="go('round')"
-  />
+  <StandingsPage v-else-if="view === 'standings'" />
 </template>

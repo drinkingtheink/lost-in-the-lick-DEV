@@ -2,52 +2,80 @@
 /*
  * A crate photograph dealt in behind the round header, one per visit.
  *
- * Six stacked passes, in print order:
- *   plate   the photograph, graded up and drifting on a slow Ken Burns
- *   offset  the same plate a few px out of register, screened back in
- *   wash    a soft-light gradient that pulls the photo into the station palette
- *   scrim   paper laid back over it, heaviest under the type, so the words read
- *   grain   the house halftone, masked to the open side only
- *   gleam   one light sweep across the whole thing as it lands
+ * The wall is hung on a slant and tiled rather than cropped to fill. Two reasons:
+ * you read whole sleeves instead of one blown-up corner, and the source files end
+ * up scaled DOWN instead of up, which is the only way these previews look sharp.
+ *
+ * Passes, in print order:
+ *   tilt > plate   the photograph, tiled and rotated, drifting one tile per cycle
+ *   tilt > offset  the same tiling a few px out of register, screened back in
+ *   wash           a soft-light gradient pulling the photo into the station palette
+ *   haze           a masked backdrop blur: the type side goes soft, dark and saturated
+ *   scrim          a last ink tint, heaviest at the floor
+ *   gleam          one light sweep across the whole thing as it lands
  */
-import { onMounted, ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref } from 'vue'
 
-// [file, how to crop it]
 const SHOTS = [
-  ['img/cassette-wall.jpg', '50% 58%'],
-  ['img/cassette-grid.jpg', '50% 50%'],
-  ['img/cassette-scatter.jpg', '50% 46%'],
-  ['img/sleeve-collage.jpg', '50% 46%'],
-  ['img/crate-dig.jpg', '50% 56%'],
+  'img/cassette-wall.jpg',
+  'img/cassette-grid.jpg',
+  'img/cassette-scatter.jpg',
+  'img/sleeve-collage.jpg',
+  'img/crate-dig.jpg',
 ]
 
+const root = ref(null)
 const src = ref(null)
-const pos = ref('50% 50%')
 const lit = ref(false)
+const tileW = ref(420)
+const tileH = ref(265)
+let aspect = 1.5
+
+// One tile stands about as tall as the band, so a whole frame reads at once.
+// The drift distance keys off the same number, which is what keeps the loop seamless.
+function sizeTiles () {
+  const band = root.value?.getBoundingClientRect().height || 300
+  const h = Math.round(Math.min(300, Math.max(150, band * 0.92)))
+  tileH.value = h
+  tileW.value = Math.round(h * aspect)
+}
 
 onMounted(() => {
-  const [file, crop] = SHOTS[Math.floor(Math.random() * SHOTS.length)]
-  src.value = file
-  pos.value = crop
-  // fade in only once it can actually paint, so the gleam lands on an image
+  src.value = SHOTS[Math.floor(Math.random() * SHOTS.length)]
   const pre = new Image()
-  pre.onload = pre.onerror = () => { lit.value = true }
-  pre.src = file
+  // fade in only once it can actually paint, so the gleam lands on an image
+  pre.onload = () => {
+    aspect = pre.naturalWidth / pre.naturalHeight
+    sizeTiles()
+    lit.value = true
+  }
+  pre.onerror = () => { lit.value = true }
+  pre.src = src.value
+  addEventListener('resize', sizeTiles)
 })
+
+onBeforeUnmount(() => removeEventListener('resize', sizeTiles))
 </script>
 
 <template>
   <div
+    ref="root"
     class="shot"
     :class="{ lit }"
     aria-hidden="true"
-    :style="{ '--shot': src ? `url(&quot;${src}&quot;)` : 'none', '--shot-pos': pos }"
+    :style="{
+      '--shot': src ? `url(&quot;${src}&quot;)` : 'none',
+      '--tile-w': tileW + 'px',
+      '--tile-h': tileH + 'px',
+    }"
   >
-    <div class="plate"></div>
-    <div class="offset"></div>
+    <div class="tilt">
+      <div class="plate"></div>
+      <div class="offset"></div>
+    </div>
     <div class="wash"></div>
+    <div class="haze"></div>
     <div class="scrim"></div>
-    <div class="grain ht"></div>
     <div class="gleam"></div>
   </div>
 </template>
@@ -56,19 +84,35 @@ onMounted(() => {
 .shot { position: absolute; inset: 0; z-index: 0;
   pointer-events: none; isolation: isolate; opacity: 0; transition: opacity .85s ease-out; }
 .shot.lit { opacity: 1; }
-.plate, .offset { position: absolute;
-  background: var(--shot, none) var(--shot-pos, 50% 50%) / cover no-repeat;
-  animation: kenburns 34s ease-in-out infinite alternate; }
-.plate { inset: 0; filter: saturate(1.35) contrast(1.08) brightness(1.04); }
-.offset { inset: -5px -6px 5px 6px; mix-blend-mode: screen; opacity: .2;
+
+/* hung on a slant, overscanned so the rotated corners never swing into frame */
+.tilt { position: absolute; inset: -36% -14%; transform: rotate(-7deg); }
+.plate, .offset { position: absolute; top: 0; bottom: 0; left: 0;
+  right: calc(var(--tile-w) * -1);                   /* a spare column to drift into */
+  background-image: var(--shot, none);
+  background-size: var(--tile-w) var(--tile-h);
+  background-repeat: repeat;
+  animation: drift 60s linear infinite; }
+.plate { filter: saturate(1.3) contrast(1.06) brightness(1.02); }
+.offset { background-position: 7px -6px; mix-blend-mode: screen; opacity: .18;
   filter: saturate(2.4) hue-rotate(-14deg); }
-@keyframes kenburns { from { transform: scale(1.02); } to { transform: scale(1.11) translate(-2%, -1.2%); } }
-.wash { position: absolute; inset: 0; mix-blend-mode: soft-light; opacity: .5;
+/* exactly one tile per cycle, so it never jumps */
+@keyframes drift { to { transform: translateX(calc(var(--tile-w) * -1)); } }
+
+.wash { position: absolute; inset: 0; mix-blend-mode: soft-light; opacity: .45;
   background: linear-gradient(104deg, var(--hot) 0%, transparent 48%, var(--sun) 100%); }
+
+/* the type side is blurred, darkened and pushed saturated; the open side stays sharp */
+.haze { position: absolute; inset: 0;
+  -webkit-backdrop-filter: blur(18px) saturate(1.5) brightness(.58);
+  backdrop-filter: blur(18px) saturate(1.5) brightness(.58);
+  -webkit-mask-image: linear-gradient(100deg, #000 0 40%, rgba(0, 0, 0, .55) 62%, transparent 86%);
+  mask-image: linear-gradient(100deg, #000 0 40%, rgba(0, 0, 0, .55) 62%, transparent 86%); }
+
 .scrim { position: absolute; inset: 0; background:
-  linear-gradient(100deg, rgba(12, 12, 12, .74) 0 14%, rgba(12, 12, 12, .68) 40%, rgba(12, 12, 12, .44) 68%, rgba(12, 12, 12, .28) 100%),
-  linear-gradient(to top, rgba(12, 12, 12, .58) 0, rgba(12, 12, 12, 0) 56%); }
-.grain { position: absolute; inset: 0; --ht: rgba(255, 253, 247, .11); }
+  linear-gradient(100deg, rgba(12, 12, 12, .3) 0 44%, rgba(12, 12, 12, .1) 72%, rgba(12, 12, 12, .04) 100%),
+  linear-gradient(to top, rgba(12, 12, 12, .5) 0, rgba(12, 12, 12, 0) 54%); }
+
 .gleam { position: absolute; top: -40%; bottom: -40%; left: -35%; width: 24%;
   background: linear-gradient(90deg, transparent, rgba(255, 253, 247, .6), transparent);
   transform: skewX(-18deg); opacity: 0; }
@@ -76,7 +120,10 @@ onMounted(() => {
 @keyframes gleam { 0% { left: -35%; opacity: 0; } 15% { opacity: 1; } 100% { left: 122%; opacity: 0; } }
 
 @media (max-width: 760px) {
-  .scrim { background: linear-gradient(to top, rgba(12, 12, 12, .84) 0 34%, rgba(12, 12, 12, .58) 100%); }
-  .grain { --ht-fade: none; }
+  /* the type runs full width here, so the blur comes up off the floor instead */
+  .haze { -webkit-mask-image: linear-gradient(to top, #000 0 54%, rgba(0, 0, 0, .45) 80%, transparent 100%);
+    mask-image: linear-gradient(to top, #000 0 54%, rgba(0, 0, 0, .45) 80%, transparent 100%); }
+  .scrim { background: linear-gradient(to top, rgba(12, 12, 12, .58) 0 40%, rgba(12, 12, 12, .18) 100%); }
+  .tilt { inset: -42% -18%; }
 }
 </style>

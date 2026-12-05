@@ -43,6 +43,9 @@ export function useVotingRound() {
   const heat = computed(() => (spent.value / BUDGET).toFixed(3))
   const canLock = computed(() => locked.value || left.value === 0)
 
+  // down to the last point or two: the panel starts straining to be spent
+  const onTheLine = computed(() => !locked.value && (left.value === 1 || left.value === 2))
+
   const leftLabel = computed(() => {
     if (locked.value) return 'points placed · locked in'
     if (left.value === 0) return 'all points placed'
@@ -82,7 +85,7 @@ export function useVotingRound() {
     // state
     pts, notes, locked, spinning,
     // derived
-    spent, left, heat, canLock, leftLabel, lockLabel, ticker,
+    spent, left, heat, canLock, onTheLine, leftLabel, lockLabel, ticker,
     // actions
     give, toggleSpin, toggleLock, setNote,
     // constants, so components don't re-import them

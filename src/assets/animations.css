@@ -35,3 +35,78 @@
 /* the chord strike knocks his shades off and his eyes pop */
 @keyframes eyepop { from { transform: scale(.35); } to { transform: scale(1); } }
 @keyframes pupil  { from { transform: scale(.25); } to { transform: scale(1); } }
+
+/* ---- Your Airplay, down to the last point or two ---------------------------
+   The panel stops being a readout and starts straining to be spent. */
+
+/* Only the arm moves. The housing is bolted down -- a real VU needle hunts
+   against its stop, the case doesn't rattle -- so this is wider and faster
+   than the old whole-unit tremble, and irregular so it never reads as a loop. */
+@keyframes needleHunt {
+  0%,  100% { transform: rotate(calc(var(--vu-angle, 0deg) + 2.6deg)); }
+  18%       { transform: rotate(calc(var(--vu-angle, 0deg) - 1.9deg)); }
+  33%       { transform: rotate(calc(var(--vu-angle, 0deg) + 3.4deg)); }
+  51%       { transform: rotate(calc(var(--vu-angle, 0deg) - 1.2deg)); }
+  67%       { transform: rotate(calc(var(--vu-angle, 0deg) + 1.7deg)); }
+  84%       { transform: rotate(calc(var(--vu-angle, 0deg) - 2.8deg)); }
+}
+
+/* the dial face lit red from inside, in time with the panel's pulse */
+@keyframes faceHeat {
+  0%, 100% { background-color: #f3dcb4;
+             box-shadow: inset 0 0 30px rgba(190, 48, 10, .55), inset 0 0 8px rgba(255, 79, 46, .3); }
+  50%      { background-color: #f6c79a;
+             box-shadow: inset 0 0 64px rgba(224, 40, 8, .92), inset 0 0 20px rgba(255, 110, 50, .68); }
+}
+
+/* the whole panel breathes, and the ember underneath swells with it */
+@keyframes panelPulse {
+  0%, 100% { box-shadow: 0 0 30px rgba(255, 79, 46, .5), 0 0 10px rgba(255, 197, 58, .3),
+                         inset 0 0 0 2px rgba(255, 140, 60, .18); }
+  50%      { box-shadow: 0 0 82px rgba(255, 79, 46, .95), 0 0 26px rgba(255, 197, 58, .66),
+                         inset 0 0 0 2px rgba(255, 197, 58, .5); }
+}
+/* the number you still have to spend throbs with it */
+@keyframes numThrob {
+  0%, 100% { transform: scale(1);    text-shadow: 0 0 10px rgba(255, 79, 46, .5); }
+  50%      { transform: scale(1.12); text-shadow: 0 0 26px rgba(255, 140, 60, .95), 0 0 8px rgba(255, 197, 58, .7); }
+}
+@keyframes emberSwell {
+  0%, 100% { opacity: .78; transform: scale(1); }
+  50%      { opacity: 1;   transform: scale(1.06); }
+}
+
+/* sparks come off the top edge: up, drifting sideways, burning out */
+@keyframes spark {
+  0%   { opacity: 0; transform: translate(0, 0) scale(.4) ; }
+  10%  { opacity: 1; transform: translate(calc(var(--drift) * .12), -10px) scale(1.15); }
+  60%  { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--drift), calc(var(--rise) * -1)) scale(.2); }
+}
+
+/* ---- Lock-in encore: the press runs the whole palette ----------------------
+   He comes back on stage and the poster is re-printed in five ink pairs, hard
+   cut, like separations coming off a press. Backgrounds stay light on purpose:
+   his outlines, the rays and his shoes are black and sit ON the background, so
+   a dark ground would swallow them. The colour rotation rides the disc. */
+@keyframes inkRunDisc {
+  0%,   19.9%  { fill: var(--hot); }
+  20%,  39.9%  { fill: var(--teal); }
+  40%,  59.9%  { fill: var(--sun); }
+  60%,  79.9%  { fill: var(--sky); }
+  80%,  100%   { fill: var(--punch); }
+}
+@keyframes inkRunGround {
+  0%,   19.9%  { background-color: var(--paper); }
+  20%,  39.9%  { background-color: var(--sun); }
+  40%,  59.9%  { background-color: var(--plum); }
+  60%,  79.9%  { background-color: var(--khaki); }
+  80%,  100%   { background-color: var(--paper-2); }
+}
+/* gold ink on a plum ground is the one pair where black linework struggles,
+   so the rays flip to paper for that beat only */
+@keyframes inkRunLines {
+  0%,   39.9%  { stroke: var(--ink); }
+  40%,  59.9%  { stroke: var(--paper); }
+  60%,  100%   { stroke: var(--ink); }
+}

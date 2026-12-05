@@ -103,6 +103,14 @@ defineExpose({ encore: stage.encore, replay: stage.replay })
 }
 .encore[hidden] { display: none; }
 .encore.on { opacity: 1; }
+
+/* The encore is the one moment the whole palette gets used: while he is back on
+   stage the poster re-prints in five ink pairs, hard cut, like separations
+   coming off a press. Five beats at 500ms, timed to the 2.5s the engine
+   keeps .on applied -- run it longer and the last ink never lands. */
+.encore.on { animation: inkRunGround 2.5s linear 1 both; }
+.encore.on :deep(#sunDisc) { animation: inkRunDisc 2.5s linear 1 both; }
+.encore.on :deep(#rays) { animation: inkRunLines 2.5s linear 1 both; }
 .encore .stage { position: relative; width: min(92vw, 540px); height: min(72vh, 600px); margin: 0; animation: none; }
 
 /* iris: wipes open from the chord strike to cover the screen */

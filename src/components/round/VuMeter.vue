@@ -7,7 +7,11 @@
 import { computed } from 'vue'
 import { BUDGET } from '../../data/tracks.js'
 
-const props = defineProps({ spent: { type: Number, required: true } })
+const props = defineProps({
+  spent: { type: Number, required: true },
+  // down to the last point or two: the meter can't settle
+  onTheLine: { type: Boolean, default: false },
+})
 
 const polar = (v, r) => {
   const a = (-50 + v * 10) * Math.PI / 180
@@ -47,7 +51,7 @@ const angle = computed(() => -50 + props.spent * 10)
 </script>
 
 <template>
-  <div class="vu ht" aria-hidden="true">
+  <div class="vu ht" :class="{ 'on-the-line': onTheLine }" aria-hidden="true">
     <svg viewBox="0 0 300 172">
       <!-- zones, the way a real VU is banded: teal while you've points in hand,
            gold as you close in, orange at the line -->
@@ -62,7 +66,7 @@ const angle = computed(() => -50 + props.spent * 10)
         </template>
       </g>
       <text x="150" y="118" text-anchor="middle" font-family="Alfa Slab One, Rockwell, Georgia, serif" font-size="22" fill="#0c0c0c">VU</text>
-      <g class="needle" :style="{ transform: `rotate(${angle}deg)` }">
+      <g class="needle" :style="{ '--vu-angle': angle + 'deg' }">
         <path d="M150 150 L150 36" stroke="#0c0c0c" stroke-width="3" stroke-linecap="round" />
       </g>
       <circle cx="150" cy="150" r="13" fill="#0c0c0c" />
@@ -88,5 +92,12 @@ const angle = computed(() => -50 + props.spent * 10)
   /* off the tuner's 7s/.7s, so the two dials in one viewport never flash together */
   animation: vuSheen 8.5s 1.6s linear infinite; }
 @keyframes vuSheen { 0% { left: -30%; opacity: 0; } 5% { opacity: .95; } 30% { left: 118%; opacity: 0; } 100% { left: 118%; opacity: 0; } }
-.needle { transform-origin: 150px 150px; transition: transform .7s cubic-bezier(.3, 1.7, .5, 1); }
+.needle { transform-origin: 150px 150px; transform: rotate(var(--vu-angle, 0deg));
+  transition: transform .7s cubic-bezier(.3, 1.7, .5, 1); }
+
+/* The last point or two. The housing stays put -- only the arm hunts, the way a
+   real needle does when the signal is pinned -- and the face is lit red from
+   inside, so the urgency reads even in a still frame. */
+.vu.on-the-line { animation: faceHeat 1.15s ease-in-out infinite; }
+.vu.on-the-line .needle { animation: needleHunt .09s linear infinite; transition: none; }
 </style>

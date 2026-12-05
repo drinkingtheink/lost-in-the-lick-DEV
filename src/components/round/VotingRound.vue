@@ -20,7 +20,7 @@ const emit = defineEmits(['locked', 'replay'])
 // destructured so the template gets auto-unwrapped refs rather than r.x.value
 const {
   pts, notes, locked, spinning,
-  spent, left, heat, canLock, leftLabel, lockLabel, ticker,
+  spent, left, heat, canLock, onTheLine, leftLabel, lockLabel, ticker,
   give, toggleSpin, toggleLock, setNote,
 } = useVotingRound()
 
@@ -101,11 +101,18 @@ onBeforeUnmount(() => { clearTimeout(stampIn); clearTimeout(stampOut) })
         :lock-label="lockLabel"
         :can-lock="canLock"
         :locked="locked"
+        :on-the-line="onTheLine"
         @lock="onLock"
       />
     </div>
 
-    <LockStamp :on="stamped" />
+    <!-- Teleported out of .app on purpose: .app carries a *filling* opacity
+         animation (appIn), which makes it a permanent stacking context, so a
+         stamp left inside it paints under the fixed .encore overlay no matter
+         how high its z-index goes. At body level it clears the encore. -->
+    <Teleport to="body">
+      <LockStamp :on="stamped" />
+    </Teleport>
 
     <footer class="foot">
       <button class="back" type="button" @click="$emit('replay')">Replay the intro</button>

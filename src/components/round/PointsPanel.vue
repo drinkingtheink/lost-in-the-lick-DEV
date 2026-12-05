@@ -14,7 +14,26 @@ defineProps({
   lockLabel: { type: String, required: true },
   canLock: { type: Boolean, required: true },
   locked: { type: Boolean, required: true },
+  // 1 or 2 points left: the panel stops being a readout and starts straining
+  onTheLine: { type: Boolean, default: false },
 })
+
+/* Sparks off the top edge. Fixed, hand-picked values rather than Math.random()
+   so the burst is stable across re-renders instead of resampling on every
+   point you place. [x %, drift px, rise px, delay s, duration s, size px] */
+const SPARKS = [
+  [ 6, -30,  96, 0.00, 1.30, 5],
+  [14,  16, 128, 0.55, 1.65, 3],
+  [23, -18,  82, 0.95, 1.15, 6],
+  [31,  26, 112, 0.28, 1.50, 4],
+  [40, -34, 140, 0.72, 1.75, 4],
+  [48,  12,  88, 0.12, 1.20, 7],
+  [57, -22, 118, 0.84, 1.55, 3],
+  [66,  30,  94, 0.40, 1.35, 5],
+  [74, -14, 134, 1.08, 1.70, 4],
+  [83,  22,  86, 0.20, 1.25, 6],
+  [93, -26, 110, 0.66, 1.45, 4],
+]
 
 defineEmits(['lock'])
 
@@ -31,9 +50,30 @@ defineExpose({ flash })
 </script>
 
 <template>
-  <aside class="panel" :style="{ '--heat': heat }" aria-label="Your points">
+  <aside
+    class="panel"
+    :class="{ 'on-the-line': onTheLine }"
+    :style="{ '--heat': heat }"
+    aria-label="Your points"
+  >
+    <div v-if="onTheLine" class="sparks" aria-hidden="true">
+      <span
+        v-for="([x, drift, rise, delay, dur, size], i) in SPARKS"
+        :key="i"
+        :style="{
+          left: x + '%',
+          '--drift': drift + 'px',
+          '--rise': rise + 'px',
+          width: size + 'px',
+          height: size + 'px',
+          animationDelay: delay + 's',
+          animationDuration: dur + 's',
+        }"
+      ></span>
+    </div>
+
     <h2>Your airplay</h2>
-    <VuMeter :spent="spent" />
+    <VuMeter :spent="spent" :on-the-line="onTheLine" />
     <div class="left">
       <span ref="num" class="slab">{{ locked ? 10 : left }}</span>
       <span>{{ leftLabel }}</span>
@@ -55,7 +95,27 @@ defineExpose({ flash })
 .panel::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
   opacity: var(--heat); transition: opacity .6s ease-out;
   background: radial-gradient(132% 78% at 50% 116%, rgba(255, 92, 40, .62), rgba(255, 140, 60, .15) 46%, transparent 72%); }
-.panel > * { position: relative; z-index: 1; }
+.panel > *:not(.sparks) { position: relative; z-index: 1; }
+
+/* down to the last point or two */
+.panel.on-the-line { animation: panelPulse 1.15s ease-in-out infinite; }
+.panel.on-the-line::after { animation: emberSwell 1.15s ease-in-out infinite; }
+.panel.on-the-line .slab { animation: numThrob 1.15s ease-in-out infinite;
+  transform-origin: left center; color: var(--sun); }
+
+/* sparks spit off the top edge. The strip sits above the panel and lets clicks
+   through; the panel itself must not clip, so nothing here uses overflow. */
+.sparks { position: absolute; left: 10px; right: 10px; top: 0; height: 0;
+  z-index: 2; pointer-events: none; }
+.sparks span { position: absolute; bottom: 0; border-radius: 50%;
+  background: var(--sun);
+  box-shadow: 0 0 5px 1px var(--sun), 0 0 14px 3px rgba(255, 79, 46, .85);
+  animation-name: spark; animation-timing-function: cubic-bezier(.25, .6, .4, 1);
+  animation-iteration-count: infinite; opacity: 0; }
+.sparks span:nth-child(3n) { background: var(--hot);
+  box-shadow: 0 0 6px 1px var(--hot), 0 0 18px 4px rgba(255, 79, 46, .7); }
+.sparks span:nth-child(4n) { background: var(--white);
+  box-shadow: 0 0 7px 2px var(--sun), 0 0 20px 5px rgba(255, 140, 60, .7); }
 h2 { font-family: "Alfa Slab One", Rockwell, "Roboto Slab", Georgia, serif; font-weight: 400; margin: 0; font-size: 20px; }
 .left { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .slab { font-family: "Alfa Slab One", Rockwell, "Roboto Slab", Georgia, serif; font-weight: 400;

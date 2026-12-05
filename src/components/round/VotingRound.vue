@@ -5,7 +5,7 @@
  * Locking in emits 'locked', which App.vue forwards to the splash so the
  * rocker drops back on stage, and the stamp lands with him.
  */
-import { onBeforeUnmount, ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref } from 'vue'
 import StationBar from './StationBar.vue'
 import CrateShot from './CrateShot.vue'
 import TunerDial from './TunerDial.vue'
@@ -26,6 +26,19 @@ const {
 
 const panel = ref(null)
 const stamped = ref(false)
+const root = ref(null)
+
+/*
+ * The round normally fades in on the .app { animation: appIn } rule, but the
+ * reduced-motion kill-switch suppresses it -- which would leave the splash's
+ * fade-out handing over to a hard cut. An opacity fade is the sanctioned
+ * substitute for motion, so drive it through the Web Animations API, which
+ * the CSS kill-switch does not reach.
+ */
+onMounted(() => {
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  root.value?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 280, easing: 'ease-out' })
+})
 
 let stampIn = null
 let stampOut = null
@@ -50,7 +63,7 @@ onBeforeUnmount(() => { clearTimeout(stampIn); clearTimeout(stampOut) })
 </script>
 
 <template>
-  <div class="app">
+  <div ref="root" class="app">
     <StationBar :ticker="ticker" />
 
     <section class="round">

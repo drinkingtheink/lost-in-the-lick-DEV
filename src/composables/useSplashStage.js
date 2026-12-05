@@ -409,9 +409,43 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
 
     $("enter").addEventListener("click", () => {
       if (exitT >= 0) return;
-      if (!playing) setPlaying(true);
-      exitT = 0; struck = false; irisFrom = null;
       $("enter").disabled = true;
+      exitT = 0; struck = false; irisFrom = null;
+
+      /*
+       * Reduced motion: hand over with a short fade instead of the launch.
+       *
+       * The CSS kill-switch only reaches CSS, so none of this sequence --
+       * wind-up, chord strike, shades flying off, shockwave, iris wipe -- was
+       * suppressed by it: the engine drives all of that as inline transforms
+       * from the rAF loop. Worse, the old code called setPlaying(true) here,
+       * re-starting the idle motion that line 87 had just switched off for
+       * exactly this person.
+       *
+       * The fade runs through the Web Animations API rather than a CSS
+       * transition, because base.css would suppress the transition too.
+       */
+      if (reduce) {
+        // The timer drives the hand-over, not the animation's onfinish: the
+        // fade is cosmetic and must never be load-bearing. If the Web
+        // Animations API is unavailable, throttled or the animation is
+        // cancelled, onfinish may never fire -- and Enter is already disabled
+        // by then, which would strand you on the splash with no way forward.
+        let fade = null;
+        try {
+          fade = root.animate(
+            [{ opacity: 1 }, { opacity: 0 }],
+            { duration: 280, easing: "ease-out", fill: "forwards" },
+          );
+        } catch (e) { /* no WAAPI: hand over without the fade */ }
+        setTimeout(() => {
+          if (fade) fade.cancel();   // drop the forwards fill before .in-app takes over
+          showApp();
+        }, 300);
+        return;
+      }
+
+      if (!playing) setPlaying(true);
       logo.classList.add("shiver");
       cta.classList.add("gone");
       // In the real app, navigate once the iris has filled the screen, e.g. location.href = "/home"

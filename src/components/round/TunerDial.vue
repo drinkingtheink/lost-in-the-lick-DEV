@@ -7,6 +7,8 @@
 import { onMounted, onBeforeUnmount, ref, nextTick } from 'vue'
 import { ROUND, ROUNDS } from '../../data/tracks.js'
 
+defineEmits(['open'])
+
 const rounds = Array.from({ length: ROUNDS }, (_, i) => i + 1)
 
 const dial = ref(null)
@@ -37,11 +39,13 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
 </script>
 
 <template>
-  <div
+  <button
     ref="dial"
+    type="button"
     class="tuner"
     :class="{ tuned }"
-    :aria-label="`Season progress: round ${ROUND} of ${ROUNDS}`"
+    :aria-label="`Season progress: round ${ROUND} of ${ROUNDS}. Open the standings.`"
+    @click="$emit('open')"
   >
     <div ref="scale" class="scale">
       <div
@@ -53,11 +57,16 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
     </div>
     <div class="needle" :style="{ left: needleLeft }"></div>
     <div class="glass"></div>
-  </div>
+  </button>
 </template>
 
 <style scoped>
-.tuner { position: relative; height: 58px; background: var(--paper-2); border: 3px solid var(--ink); border-radius: 10px;
+/* The dial IS the season, so it is also the way into the season table --
+   no extra chrome, and the affordance is already on the page. */
+.tuner { appearance: none; -webkit-appearance: none; font: inherit; color: inherit; text-align: left;
+  display: block; width: 100%; padding: 0; cursor: pointer;
+  transition: transform .12s, box-shadow .12s;
+  position: relative; height: 58px; background: var(--paper-2); border: 3px solid var(--ink); border-radius: 10px;
   box-shadow: inset 0 3px 0 rgba(0,0,0,.08); overflow: hidden; margin-top: 4px; }
 /* rounds already played are logged along the foot of the dial, in ink; what is left stays blank stock */
 .tuner::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 6px; z-index: 1;
@@ -87,4 +96,8 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
   box-shadow: 0 0 0 2px var(--ink); transition: left .9s cubic-bezier(.3, 1.5, .5, 1); }
 
 @media (max-width: 600px) { .st { font-size: 11px; } }
+
+.tuner:hover { transform: translateY(-1px); box-shadow: 0 3px 0 rgba(12, 12, 12, .3); }
+.tuner:active { transform: none; }
+.tuner:focus-visible { outline: 3px solid var(--hot); outline-offset: 3px; }
 </style>

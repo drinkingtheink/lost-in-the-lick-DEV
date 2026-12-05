@@ -15,7 +15,7 @@ import LockStamp from './LockStamp.vue'
 import { useVotingRound } from '../../composables/useVotingRound.js'
 import { TRACKS, LABEL_INK, catalogueNo } from '../../data/tracks.js'
 
-const emit = defineEmits(['locked', 'replay', 'reveal'])
+const emit = defineEmits(['locked', 'replay', 'reveal', 'standings'])
 
 // destructured so the template gets auto-unwrapped refs rather than r.x.value
 const {
@@ -77,7 +77,7 @@ onBeforeUnmount(() => { clearTimeout(stampIn); clearTimeout(stampOut) })
           Submit a song built on a guitar lick you can't stop humming. Riffs, hooks,
           a solo you'd air-guitar in traffic.
         </p>
-        <TunerDial />
+        <TunerDial @open="$emit('standings')" />
       </div>
     </section>
 
@@ -151,7 +151,6 @@ onBeforeUnmount(() => { clearTimeout(stampIn); clearTimeout(stampOut) })
    TYPE    Alfa Slab One (shop-sign slab) for display, Work Sans for reading */
 .app { min-height: 100svh; background: var(--paper); color: var(--ink);
   font: 16px/1.5 "Work Sans", "Helvetica Neue", Arial, sans-serif; animation: appIn .5s ease-out both; }
-@keyframes appIn { from { opacity: 0; } to { opacity: 1; } }
 
 /* round header + tuner. A crate photo is dealt in behind it on every visit. */
 .round { position: relative; isolation: isolate; overflow: hidden;

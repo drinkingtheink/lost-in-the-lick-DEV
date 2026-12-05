@@ -74,3 +74,45 @@ export const NOTES = {
 }
 
 export const CLOSED_AT = 'Sunday, 9:00 PM'
+
+/* ---- The season -----------------------------------------------------------
+ * Standings across the rounds played so far.
+ *
+ * A round always pays out the same ninety points the crate had to spend -- nine
+ * listeners with ten each -- so every round here sums to 90 and the season
+ * total is 90 per round played. Round 4 is derived from RESULTS rather than
+ * retyped, so the two pages cannot drift.
+ *
+ * Deliberately NOT a re-ranking of the latest round: Marcus took round 4
+ * outright and still sits third, because Dee has finished top three in three of
+ * the four. A standings page that only re-sorted the round you just saw would
+ * not be worth opening. Soph and YOU tie on 32, which is what the best-round
+ * tiebreak is for.
+ */
+export const PLAYED = SEASON_ROUNDS()
+
+function SEASON_ROUNDS() {
+  return [
+    { round: 1, prompt: 'Songs to drive to',
+      points: { Dee: 16, Hal: 14, Marcus: 12, Nina: 11, Priya: 10, [YOU]: 9, Soph: 8, Theo: 6, Rob: 4 } },
+    { round: 2, prompt: 'One-hit wonders',
+      points: { Hal: 15, Dee: 14, Soph: 13, Priya: 11, Theo: 10, Marcus: 8, Rob: 8, [YOU]: 6, Nina: 5 } },
+    { round: 3, prompt: 'A cover better than the original',
+      points: { Dee: 15, Priya: 13, Marcus: 12, Theo: 12, Hal: 10, Rob: 9, Nina: 8, [YOU]: 7, Soph: 4 } },
+    { round: 4, prompt: 'Killer licks',
+      points: Object.fromEntries(RESULTS.map(r => [r.by, r.points])) },
+  ]
+}
+
+/* Season table: total points per listener, best finish as the tiebreak. */
+export const STANDINGS = (() => {
+  const names = [...new Set(PLAYED.flatMap(r => Object.keys(r.points)))]
+  return names
+    .map(name => {
+      const rounds = PLAYED.map(r => ({ round: r.round, points: r.points[name] ?? 0 }))
+      const total = rounds.reduce((a, r) => a + r.points, 0)
+      return { name, rounds, total, best: Math.max(...rounds.map(r => r.points)), you: name === YOU }
+    })
+    .sort((a, b) => b.total - a.total || b.best - a.best)
+    .map((row, i) => ({ ...row, place: i + 1 }))
+})()

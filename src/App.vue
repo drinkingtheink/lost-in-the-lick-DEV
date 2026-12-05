@@ -15,15 +15,20 @@ import LogoDefs from './components/LogoDefs.vue'
 import SplashScreen from './components/splash/SplashScreen.vue'
 import VotingRound from './components/round/VotingRound.vue'
 import RevealPage from './components/reveal/RevealPage.vue'
+import StandingsPage from './components/standings/StandingsPage.vue'
 
-const view = ref('splash')        // 'splash' | 'round' | 'reveal'
+const view = ref('splash')        // 'splash' | 'round' | 'reveal' | 'standings'
 const splash = ref(null)
 const yourVotes = ref({})         // carried from the round into the reveal
 
+function go(next) {
+  view.value = next
+  window.scrollTo(0, 0)           // these are long pages; never land mid-route
+}
+
 function toReveal(votes) {
   yourVotes.value = { ...votes }
-  view.value = 'reveal'
-  window.scrollTo(0, 0)
+  go('reveal')
 }
 </script>
 
@@ -42,11 +47,17 @@ function toReveal(votes) {
     @locked="splash?.encore()"
     @replay="splash?.replay()"
     @reveal="toReveal"
+    @standings="go('standings')"
   />
 
   <RevealPage
     v-else-if="view === 'reveal'"
     :your-votes="yourVotes"
-    @back="view = 'round'"
+    @back="go('round')"
+  />
+
+  <StandingsPage
+    v-else-if="view === 'standings'"
+    @back="go('round')"
   />
 </template>

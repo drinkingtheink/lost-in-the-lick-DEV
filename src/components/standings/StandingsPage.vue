@@ -106,7 +106,7 @@ const remaining = ROUNDS - PLAYED.length
 </template>
 
 <style scoped>
-.app { min-height: 100svh; background: var(--paper); color: var(--ink);
+.app { min-height: 100svh; background: var(--paper-grain), var(--paper); background-blend-mode: soft-light; color: var(--ink);
   font: 16px/1.5 "Work Sans", "Helvetica Neue", Arial, sans-serif; animation: appIn .5s ease-out both; }
 
 /* The reveal's header is a results sheet ruled in --sun, the round's is a

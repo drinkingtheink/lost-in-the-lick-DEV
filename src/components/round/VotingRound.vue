@@ -149,7 +149,7 @@ onBeforeUnmount(() => { clearTimeout(stampIn); clearTimeout(stampOut) })
            Everything chrome stays orange-and-black; the colour lives on the records.
    TEXTURE the splash's halftone screen, on the sleeves and the VU face only (.ht)
    TYPE    Alfa Slab One (shop-sign slab) for display, Work Sans for reading */
-.app { min-height: 100svh; background: var(--paper); color: var(--ink);
+.app { min-height: 100svh; background: var(--paper-grain), var(--paper); background-blend-mode: soft-light; color: var(--ink);
   font: 16px/1.5 "Work Sans", "Helvetica Neue", Arial, sans-serif; animation: appIn .5s ease-out both; }
 
 /* round header + tuner. A crate photo is dealt in behind it on every visit. */

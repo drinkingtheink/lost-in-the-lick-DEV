@@ -5,7 +5,7 @@
 html, body { margin: 0; height: 100%; }
 
 body {
-  background: var(--paper);
+  background: var(--paper-grain), var(--paper); background-blend-mode: soft-light;
   color: var(--ink);
   font-family: "Arial Black", "Helvetica Neue", Helvetica, Arial, sans-serif;
   min-height: 100svh;

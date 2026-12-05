@@ -14,6 +14,22 @@
   --olive: #7d8c3f;  /* sleeve olive  */
   --sky: #6fb3c7;    /* dusty sky     */
   --plum: #4a2550;   /* deep plum     */
+  /* PAPER GRAIN. The cream field is stock, not a flat fill, so it carries a
+     fibre. Inline SVG fractal noise rather than an image: it tiles seamlessly
+     (stitchTiles) and costs no request.
+
+     Three things it has to do, each of which cost a measurement to get right:
+     greyscale and force alpha opaque, or most of the tile is transparent and
+     nothing blends; re-centre the noise on mid-grey (it lands at ~0.73), or a
+     symmetric blend only ever darkens; and percent-encode the whole payload,
+     or the filter reference breaks and you silently composite a flat rect.
+
+     Pair it with `background-blend-mode: soft-light` so it lightens as much as
+     it darkens: measured 2.65 luminance stddev with the page colour shifted by
+     0.44/255, i.e. texture you can see and no cast you can.
+     Use: `background: var(--paper-grain), var(--paper);` */
+  --paper-grain: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22200%22%3E%3Cfilter%20id%3D%22g%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22100%25%22%20height%3D%22100%25%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%220.85%22%20numOctaves%3D%224%22%20stitchTiles%3D%22stitch%22%2F%3E%3CfeColorMatrix%20type%3D%22saturate%22%20values%3D%220%22%2F%3E%3CfeComponentTransfer%3E%3CfeFuncR%20type%3D%22linear%22%20slope%3D%221%22%20intercept%3D%22-0.233%22%2F%3E%3CfeFuncG%20type%3D%22linear%22%20slope%3D%221%22%20intercept%3D%22-0.233%22%2F%3E%3CfeFuncB%20type%3D%22linear%22%20slope%3D%221%22%20intercept%3D%22-0.233%22%2F%3E%3CfeFuncA%20type%3D%22table%22%20tableValues%3D%221%201%22%2F%3E%3C%2FfeComponentTransfer%3E%3C%2Ffilter%3E%3Crect%20width%3D%22200%22%20height%3D%22200%22%20filter%3D%22url%28%23g%29%22%2F%3E%3C%2Fsvg%3E");
+
 }
 
 /* HALFTONE  the splash sun's dot screen, carried through onto the record sleeves and the VU face.

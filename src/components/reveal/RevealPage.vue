@@ -108,7 +108,7 @@ const yourTop = computed(() => {
 </template>
 
 <style scoped>
-.app { min-height: 100svh; background: var(--paper); color: var(--ink);
+.app { min-height: 100svh; background: var(--paper-grain), var(--paper); background-blend-mode: soft-light; color: var(--ink);
   font: 16px/1.5 "Work Sans", "Helvetica Neue", Arial, sans-serif; animation: appIn .5s ease-out both; }
 
 /* No crate photograph here. The round's header is a shopfront; this one is a

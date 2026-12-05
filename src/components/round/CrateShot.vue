@@ -36,7 +36,20 @@ import { onMounted, ref } from 'vue'
  * download under the same filename and add it straight back to this list.
  */
 const SHOTS = [
-  ['img/crate-dig.jpg', '50% 56%'],          // 1470 wide -> 1.31x, no watermark
+  // [file, focal point]. The band is a ~4.9:1 slice, so the second value is
+  // what stays centred in it. Continuous fields survive that crop; anything
+  // with one large subject in the middle does not.
+  ['img/shop-bins.jpg',    '50% 60%'],   // 2000w -> 1.06x
+  ['img/crate-spines.jpg', '50% 58%'],   // 2000w -> 1.06x
+  ['img/crate-dig.jpg',    '50% 56%'],   // 1470w -> 1.44x, softest of the set
+  // Rejected, recorded so they do not get re-added:
+  //   cd-collage        2000w, sharp and unmarked, but a flat lay of big
+  //                     circular subjects -- every horizontal slice through
+  //                     it lands on a CD or a torso. Tried 50%/78%/22%.
+  //   cassette-wall      762w -> 2.8x. Mush.
+  //   sleeve-collage     687w -> 3.1x. Mush.
+  //   cassette-grid     1523w -> sharp, but tiled "Unsplash+" watermarks.
+  //   cassette-scatter  1470w -> sharp, but tiled "Unsplash+" watermarks.
 ]
 
 const src = ref(null)

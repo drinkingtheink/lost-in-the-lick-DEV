@@ -72,6 +72,7 @@ onBeforeUnmount(() => removeEventListener('resize', sizeTiles))
     <div class="tilt">
       <div class="plate"></div>
       <div class="offset"></div>
+      <div class="frame"></div>
     </div>
     <div class="wash"></div>
     <div class="haze"></div>
@@ -93,9 +94,20 @@ onBeforeUnmount(() => removeEventListener('resize', sizeTiles))
   background-size: var(--tile-w) var(--tile-h);
   background-repeat: repeat;
   animation: drift 60s linear infinite; }
-.plate { filter: saturate(1.3) contrast(1.06) brightness(1.02); }
+.plate { filter: saturate(1.85) contrast(1.24) brightness(1.03); }
 .offset { background-position: 7px -6px; mix-blend-mode: screen; opacity: .18;
   filter: saturate(2.4) hue-rotate(-14deg); }
+/* the repeat has to look intentional: a gutter between prints, and a vignette so
+   a cassette cut off at a tile edge reads as the edge of a photograph */
+.frame { position: absolute; top: 0; bottom: 0; left: 0;
+  right: calc(var(--tile-w) * -1);
+  background-image:
+    linear-gradient(90deg, rgba(12, 12, 12, .55) 0 2px, transparent 2px),
+    linear-gradient(180deg, rgba(12, 12, 12, .45) 0 2px, transparent 2px),
+    radial-gradient(ellipse 74% 74% at 50% 50%, transparent 34%, rgba(12, 12, 12, .52) 100%);
+  background-size: var(--tile-w) var(--tile-h);
+  background-repeat: repeat;
+  animation: drift 60s linear infinite; }
 /* exactly one tile per cycle, so it never jumps */
 @keyframes drift { to { transform: translateX(calc(var(--tile-w) * -1)); } }
 

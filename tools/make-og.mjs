@@ -15,8 +15,11 @@
  *   - #rays is filled in by the engine; the same 16-ray construction is
  *     repeated here, skipping the arc that would point at the floor.
  *   - #smoke and #shadesFree are runtime-only and stay empty, which is right:
- *     a still frame of a smoke trail reads as dirt. #drop1/#drop2 are hidden
- *     for the same reason -- parked, they are two blue blobs beside his head.
+ *     a still frame of a smoke trail reads as dirt. The sweat drops are
+ *     hidden for the same reason -- parked at their start positions they are
+ *     blue blobs hanging beside his head rather than sweat in flight. They
+ *     are matched by PREFIX, [id^="drop"], not listed: this comment used to
+ *     name #drop1 and #drop2, and a third drop had already been added.
  */
 import { readFileSync, writeFileSync, mkdirSync, existsSync, renameSync, rmSync, statSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'

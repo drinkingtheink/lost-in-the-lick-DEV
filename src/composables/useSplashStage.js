@@ -28,7 +28,7 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
     const guitar = $("guitar"), hand = $("hand");
     const top = $("top"), shoeL = $("shoeL"), shoeR = $("shoeR");
     const legL = $("legL"), legR = $("legR");
-    const drop1 = $("drop1"), drop2 = $("drop2"), cig = $("cig");
+    const drop1 = $("drop1"), drop2 = $("drop2"), drop3 = $("drop3"), cig = $("cig");
     const smokeInk = $("smokeInk"), smokeFill = $("smokeFill");
     const sheen = $("sheen"), shadow = $("shadow"), sunDisc = $("sunDisc");
     const emberGlow = root.querySelector(".ember-glow"), emberCore = root.querySelector(".ember-core");
@@ -68,8 +68,13 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
        both bodies live in #guitar with one display:none, and their centres
        sit 29 units apart vertically.
 
-         glp  6.8 .. 654.0  x  395.7 .. 643.3  ->  330.4, 519.5   (outline r 337)
-         v    1.0 .. 657.5  x  369.5 .. 727.5  ->  329.3, 548.5   (outline r 374)
+         glp -52.8 .. 660.2  x  389.8 .. 667.8  ->  303.7, 528.8  (outline r 374)
+         v     1.0 .. 657.5  x  369.5 .. 727.5  ->  329.3, 548.5  (outline r 374)
+
+       The glp numbers here are its SECOND body -- the first was replaced
+       with the user's own drawing, a proper Les Paul waist and a longer
+       lower bout, which moved its centre 27 left and 9 down. Nothing in
+       this file changed for that, which is the point of measuring.
 
        A constant spins whichever instrument it was not measured from about a
        point 29 off its middle. Two constants and a lookup would go stale the
@@ -268,9 +273,9 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
              lenses when that radius is under (GC.y + twirlY - 330). At the
              old 0.74/55 the V missed by 69 units and would have gone straight
              back through his face. Measured on the rendered outline through
-             a whole spin, 0.62/54 clears the lenses by 39 on the glp and 34
+             a whole spin, 0.62/54 clears the lenses by 26 on the glp and 33
              on the V, against the 7 the original body had, and bottoms out
-             at 792 and 835. One tuning covers both instruments, so the only
+             at 824 and 836. One tuning covers both instruments, so the only
              thing the picker changes is where the spin pivots.
 
              Measure the outline, not getBBox and not getBoundingClientRect.
@@ -644,28 +649,47 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
       leg(legR, apply(mTop, HIP_R), apply(mR, ANK_R), 1);
 
       // Sweat drops fling off the head, staggered
+      /* A drop leaving him: thrown, then pulled down, then SHRUNK AWAY.
+         It does not fade. A fading drop dissolves on the spot and reads as
+         the renderer giving up; one that shrinks to nothing reads as
+         distance, and keeps its ink weight to the last frame so it stays a
+         drop rather than becoming a smudge.
+
+         Horizontal and vertical ease differently ON PURPOSE, because that
+         is what makes an arc. The throw decelerates hard (ease, a cubic)
+         while the sideways travel barely slows (a 1.7 power, light drag) and
+         gravity builds as q*q. Ease both the same way and the path is a
+         straight line with a slow end. Apexes land at q 0.34-0.43, so each
+         drop visibly stops rising and starts falling while it is still big
+         enough to see. */
+      const GRAV = 58;
       const flick = (el, phase, dx, dy, spin) => {
         const q = ((b + phase) % 2) / 2;
-        const e = ease(q);
-        const o = q < 0.12 ? q / 0.12 : clamp(1 - (q - 0.45) / 0.55, 0, 1);
-        const s = 0.7 + 0.3 * ease(clamp(q * 4, 0, 1));
+        const e = ease(q);                                  // the throw, decelerating
+        const side = 1 - Math.pow(1 - q, 1.7);              // sideways, light drag
+        /* Size does ALL the appearing and disappearing; opacity is never
+           touched. It grew from 0.7 behind an opacity fade before, which
+           meant a drop arrived at seven-tenths of full size and ghosted in
+           -- half one idea and half the other. Now it beads up out of
+           nothing and shrinks back into it. */
+        const grow = ease(clamp(q * 5, 0, 1));              // beads up
+        const away = 1 - ease(clamp((q - 0.3) / 0.7, 0, 1)); // and away
         el.style.transformBox = "fill-box";
         el.style.transformOrigin = "center";
-        el.style.transform = `translate(${dx * e * I}px, ${dy * e * I + 30 * q * q}px) rotate(${spin * e}deg) scale(${s})`;
-        el.style.opacity = o;
+        el.style.transform = `translate(${(dx * side * I).toFixed(2)}px, ${(dy * e * I + GRAV * q * q).toFixed(2)}px) rotate(${(spin * e).toFixed(1)}deg) scale(${(grow * away).toFixed(3)})`;
+        el.style.opacity = "";
       };
-      /* dx/dy are NOT the direction anyone sees. The +30*q*q gravity term
-         grows to a full 30 by the end of the window, and for drop2 that
-         exactly cancels its dy of -30 -- so a call site reading "up and to
-         the right at -35deg" renders a flight measured at -9deg, almost
-         flat. drop1 keeps more of its rise because its dy is -46.
+      /* dx/dy are an initial impulse, NOT the direction anyone sees: gravity
+         turns each one over partway through, which is the whole point of the
+         arc. Measure the rendered travel before trusting these numbers.
 
-         The effective angle is therefore a RANGE across the flight, steep at
-         the start and flattening to near-horizontal. Measure the rendered
-         travel before trusting these numbers; app-84 found this by sampling
-         48 frames of real screen positions, after arithmetic said otherwise. */
-      flick(drop1, 0, -22, -46, -25);
-      flick(drop2, 1, 42, -30, 30);
+         Phases stagger the three across the two-beat window rather than
+         firing them together -- 0, 2/3, 4/3 -- so they leave him in sequence.
+         The teardrop's own rotation in the markup is travel-angle minus 90,
+         which is what points its tail back along the flight. */
+      flick(drop1, 0,     -22, -46, -25);   // left of his head, up and out
+      flick(drop3, 2 / 3,  10, -50, -14);   // straight off the top of the tongue
+      flick(drop2, 4 / 3,  42, -30,  30);   // right, the flattest of the three
 
       // Cigarette droops from his lip and flops around behind the head movement
       const cigTarget = -22 - 1.4 * ang - 7 * I * hit + mod.cig;

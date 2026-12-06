@@ -44,23 +44,22 @@ const tilt = computed(() =>
   >
     <span v-if="track.mine" class="card-sticker">YOUR PICK</span>
 
-    <div class="sleeve">
-      <div class="deck">
-        <div class="disc">
-          <LickBadge class="press" />
-          <span class="hole"></span>
-        </div>
-      </div>
+    <!-- The sleeve, the deck bay and the record itself all play this track.
+         They are POINTER AFFORDANCES ONLY, deliberately: each one duplicates
+         the Spin it button that is already here, so giving them a role and a
+         tab stop would put four controls in the keyboard order for one action.
+         The button stays the control; these are just the obvious places a
+         hand goes. -->
+    <div class="sleeve" :title="`Play ${track.title}`" @click="$emit('spin', track.id)">
       <div class="jacket ht" :data-cat="cat">
         <!-- priced up in biro once you have put something on it -->
         <span v-if="points > 0" class="price" :class="{ sure: points === MAX_PER }" aria-hidden="true">
           <b>{{ points }}</b><i>{{ points === 1 ? 'pt' : 'pts' }}</i>
         </span>
       </div>
-      <div class="arm" aria-hidden="true"><i></i></div>
     </div>
 
-    <div>
+    <div class="info">
       <div class="meta">{{ cat }} · {{ track.year }}</div>
       <h3>{{ track.title }}</h3>
       <p class="artist">{{ track.artist }}</p>
@@ -105,14 +104,87 @@ const tilt = computed(() =>
         ></textarea>
       </details>
     </div>
+
+    <!-- the deck the record is played on, kept clear on the card's open side -->
+    <div class="bay" aria-hidden="true" :title="`Play ${track.title}`" @click="$emit('spin', track.id)"><i class="mat"></i></div>
+
+    <!-- sleeve and deck are 128px apart in the markup and the same box in the
+         layout: the rig parks over the sleeve and flies to the bay -->
+    <div class="rig" aria-hidden="true">
+      <div class="deck" :title="`Play ${track.title}`" @click="$emit('spin', track.id)">
+        <div class="disc">
+          <LickBadge class="press" />
+          <span class="hole"></span>
+        </div>
+      </div>
+      <div class="arm"><i></i></div>
+    </div>
   </article>
 </template>
 
 <style scoped>
 .track { --label: var(--hot); --label-tint: color-mix(in srgb, var(--label) 20%, var(--white));
+  /* the three numbers the flight is computed from, so moving the deck is one edit */
+  --pad: 14px; --bay: 156px; --deck-w: 118px; --deck-out: 34px;
   position: relative; display: grid; grid-template-columns: 154px minmax(0, 1fr); gap: 16px; align-items: start;
-  padding: 14px; transition: transform .15s, box-shadow .15s; }
-.sleeve { position: relative; width: 128px; height: 128px; }
+  padding: var(--pad); transition: transform .15s, box-shadow .15s;
+  /* THE CARD MEASURES ITSELF. The bay only exists when the card is wide enough
+     for it, and the card's width does not track the viewport: the crate is
+     auto-fill/360px inside a column that the airplay panel shares, so it is one
+     728px column at 1400px wide, TWO 365px columns at 1200, and one 736px
+     column at 800. A viewport breakpoint cannot express that -- any value is
+     wrong at some width -- so the card asks its own size instead. */
+  container-type: inline-size; }
+.sleeve { position: relative; width: 128px; height: 128px; cursor: pointer; }
+
+/* THE DECK BAY. A record card with the turntable crammed inside the sleeve is a
+   sleeve with a record half out of it; a record card with a bay is a turntable.
+   The space was already empty -- the title, the Spin it button and the presets
+   all stop well short of the right edge -- so reserving it as a column costs
+   the card nothing and gives the record somewhere to be played.
+
+   At rest the mat is a bare ring: an empty platter, which is also what tells you
+   the flight is coming before it happens. Solid and faint rather than dashed --
+   a dashed circle is the house style of a drop target, and this is an object on
+   a card, not a slot in a form. */
+/* Out of the grid and pinned to the right, rather than a third column: a grid
+   track cannot be dropped from inside a container query (the template lives on
+   the container itself), but an absolute box and a padding can. */
+.bay { position: absolute; top: var(--pad); right: var(--pad);
+  width: var(--bay); height: 128px; cursor: pointer; }
+/* what actually keeps the words out of the bay */
+.info { padding-right: calc(var(--bay) + 16px); }
+/* the platter answers the hand before it is clicked, since unlike the sleeve
+   it has no record to slide out and so nothing else to say it is live */
+.bay:hover .mat { opacity: .9; border-color: var(--sepia); }
+.mat { position: absolute; left: 50%; top: 50%; width: 132px; height: 132px; margin: -66px 0 0 -66px;
+  border-radius: 50%; z-index: 0; border: 2px solid var(--khaki-d); background: transparent; opacity: .55;
+  transition: opacity .35s, border-color .35s, background-color .35s; }
+.mat::after { content: ""; position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px;
+  border-radius: 50%; background: var(--khaki-d); transition: background .35s; }
+/* the record covers all but a 7px rim of it, which is the slipmat showing */
+.track.spinning .mat { opacity: 1; border-color: var(--ink); background-color: var(--khaki); }
+.track.spinning .mat::after { background: var(--sun); }
+
+/* THE RIG: deck and tonearm as one object, 128px square, parked exactly over
+   the sleeve. It carries no z-index of its own on purpose -- position:absolute
+   with z-index:auto does not open a stacking context, so .deck (1), .jacket (2)
+   and .arm (4) go on comparing against each other in the card exactly as they
+   did when all three were siblings in the sleeve. */
+.rig { position: absolute; top: var(--pad); left: var(--pad); width: 128px; height: 128px; pointer-events: none;
+  transition: left .6s cubic-bezier(.34, 1.1, .4, 1); }
+/* The rig ignores the pointer so the sleeve and the bay underneath it stay
+   clickable. The record is the one exception: it overhangs both of them by
+   12px, and that overhang is the single most obvious thing on the card to
+   click, so it takes the pointer back. The tonearm does not. */
+.deck { pointer-events: auto; cursor: pointer; }
+/* Lands with the RECORD centred on the mat, not the rig: the record sits
+   --deck-out into the rig, so the rig stops short by that much. */
+.track.spinning .rig {
+  left: calc(100% - var(--pad) - var(--bay) / 2 - var(--deck-out) - var(--deck-w) / 2);
+  animation: flyOver .6s cubic-bezier(.34, 1.1, .4, 1) both; }
+/* it is thrown across, not slid: a small lift at the midpoint is the whole gag */
+@keyframes flyOver { 0%, 100% { transform: translateY(0); } 48% { transform: translateY(-15px); } }
 .jacket { position: absolute; inset: 0; background: var(--khaki); border: 3px solid var(--ink); border-radius: 4px; z-index: 2;
   background-image: radial-gradient(circle at 50% 50%, transparent 0 21px, var(--ink) 21px 23px, transparent 23px),
     linear-gradient(var(--ink) 0 9px, var(--label) 9px 16px, var(--ink) 16px 18px, transparent 18px); overflow: hidden;
@@ -160,9 +232,12 @@ const tilt = computed(() =>
   55%  { opacity: 1; transform: rotate(var(--tilt, -5deg)) scale(.95); }
   100% { opacity: 1; transform: rotate(var(--tilt, -5deg)) scale(1); }
 }
-/* THE DECK. Hitting Spin it pulls the record clear of the sleeve and plays it.
-   Two layers on purpose: .deck owns where the record sits and its wobble,
-   .disc owns nothing but the rotation, so the two transforms never fight. */
+/* THE DECK. Hitting Spin it pulls the record clear of the sleeve, flies it over
+   to the bay and plays it there. Three layers on purpose, because three
+   transforms are running at once and none of them may fight: .rig owns the
+   flight across the card, .deck owns the wobble, .disc owns the rotation.
+   .deck's own `left` is still measured inside the rig, so the peek-out on hover
+   is unchanged and the flight adds nothing to it. */
 .deck { position: absolute; width: 118px; height: 118px; top: 5px; left: 22px; z-index: 1;
   transition: left .45s cubic-bezier(.3, 1.4, .5, 1), filter .3s, z-index 0s; }
 .track:hover .deck, .track.spinning .deck { left: 34px; }
@@ -225,7 +300,7 @@ const tilt = computed(() =>
    bottom-right, clear of the record's edge, the way a real one does. */
 .arm { position: absolute; left: 99%; top: 22.6%; width: 17.7%; height: 91.4%;
   transform-origin: 50% 88%; transform: rotate(18deg); opacity: 0; z-index: 4; pointer-events: none;
-  filter: drop-shadow(0 0 1px var(--ink)) drop-shadow(0 0 1px var(--ink)); transition: opacity .3s; }
+  filter: drop-shadow(0 0 1px var(--ink)) drop-shadow(0 0 1px var(--ink)); transition: opacity .25s; }
 .arm i { display: block; width: 100%; height: 100%;
   background: linear-gradient(to bottom, var(--hot) 0 13%, var(--paper) 13% 80%, var(--ink) 80%);
   -webkit-mask: url("/img/tonearm.png") center / 100% 100% no-repeat;
@@ -233,8 +308,12 @@ const tilt = computed(() =>
 /* The resting-on-the-groove angle is declared, not only animated: the
    reduced-motion kill-switch drops every animation, and without this the arm
    would stall at its parked angle, visible but hovering off the record. */
-.track.spinning .arm { opacity: 1; transform: rotate(0deg);
-  animation: armDrop .6s cubic-bezier(.3, 1.4, .5, 1) both, armTrack 70s linear .6s forwards; }
+/* Held back until the record has landed, so the arm drops onto a record that is
+   already on the mat rather than riding across with it. The delay lives on the
+   spinning state, not on .arm, so the arm still lifts away immediately when the
+   record goes home -- an exit should not wait for the entrance's cue. */
+.track.spinning .arm { opacity: 1; transform: rotate(0deg); transition: opacity .3s .55s;
+  animation: armDrop .6s .55s cubic-bezier(.3, 1.4, .5, 1) both, armTrack 70s linear 1.15s forwards; }
 .track.spinning .arm i { animation: bob 1.8s ease-in-out infinite; }
 @keyframes armDrop { from { transform: rotate(18deg); } to { transform: rotate(0deg); } }
 /* and then it creeps inward across the side, like a side actually playing */
@@ -274,8 +353,24 @@ h3 { font-family: "Alfa Slab One", Rockwell, "Roboto Slab", Georgia, serif; font
 .yours { margin: 12px 0 0; font: 600 13px/1.35 "Work Sans", sans-serif; color: var(--sepia); }
 .yours b { color: var(--punch); font-weight: 700; }
 
+/* Under this the card cannot spare 156px and still leave the title and the
+   presets a line to live on, so there is no bay and the record plays half out
+   of its sleeve, the way it did before the deck existed.
+
+   631px is the card's CONTENT box, which is what a container query measures --
+   not the 665px card you would measure in the inspector. Sleeve 154 + gap 16 +
+   bay 156 + its gap 16 comes to 342, so 632 is the narrowest content box that
+   still leaves the info column 290px: enough for Spin it and the four presets
+   on one line, with the longest title fitting above them. */
+@container (max-width: 631px) {
+  .bay { display: none; }
+  .info { padding-right: 0; }
+  .track.spinning .rig { left: var(--pad); animation: none; }
+}
+
 @media (max-width: 600px) {
-  .track { grid-template-columns: 108px minmax(0, 1fr); gap: 10px; padding: 12px; }
+  .track { --pad: 12px; grid-template-columns: 108px minmax(0, 1fr); gap: 10px; padding: var(--pad); }
+  .rig { width: 92px; height: 92px; }
   .sleeve { width: 92px; height: 92px; }
   .deck { width: 84px; height: 84px; top: 4px; left: 14px; }
   .track:hover .deck, .track.spinning .deck { left: 22px; }

@@ -174,8 +174,30 @@ defineExpose({ root })
             </g>
           </g>
         </g>
-        <g id="drop1"><path fill="#7fd3ff" d="M385.7 100.8C385.4 100.6 385.1 98.8 385.0 96.9C384.8 95.0 384.6 93.0 384.4 92.3C384.2 91.7 384.0 90.0 384.0 88.5C384.0 87.0 383.8 85.0 383.5 84.0C383.1 82.5 383.0 79.6 383.0 69.0C383.0 58.4 383.1 55.5 383.5 54.0C383.8 53.0 384.0 51.7 384.0 51.1C384.0 49.5 385.1 45.4 386.9 39.8C392.9 21.5 406.7 6.2 420.5 2.6C422.5 2.1 425.1 1.3 426.3 0.8C429.1 -0.3 432.8 -0.3 435.7 0.8C436.9 1.3 439.2 2.0 440.8 2.5C463.3 9.0 470.5 38.0 453.7 54.7C443.1 65.3 426.0 67.3 414.6 59.3C410.7 56.6 409.6 55.7 407.7 53.6C406.6 52.6 405.5 51.7 405.2 51.7C403.9 51.7 400.5 56.5 399.0 60.4C398.7 61.5 397.9 63.2 397.4 64.3C395.4 68.3 391.5 82.0 389.5 92.0C387.9 100.0 386.9 102.3 385.7 100.8Z"/><path fill="#0c0c0c" d="M385.7 100.8C385.4 100.6 385.1 98.8 385.0 96.9C384.8 95.0 384.6 93.0 384.4 92.3C384.2 91.7 384.0 90.0 384.0 88.5C384.0 87.0 383.8 85.0 383.5 84.0C383.1 82.5 383.0 79.6 383.0 69.0C383.0 58.4 383.1 55.5 383.5 54.0C383.8 53.0 384.0 51.7 384.0 51.1C384.0 49.5 385.1 45.4 386.9 39.8C392.9 21.5 406.7 6.2 420.5 2.6C422.5 2.1 425.1 1.3 426.3 0.8C429.1 -0.3 432.8 -0.3 435.7 0.8C436.9 1.3 439.2 2.0 440.8 2.5C463.3 9.0 470.5 38.0 453.7 54.7C443.1 65.3 426.0 67.3 414.6 59.3C410.7 56.6 409.6 55.7 407.7 53.6C406.6 52.6 405.5 51.7 405.2 51.7C403.9 51.7 400.5 56.5 399.0 60.4C398.7 61.5 397.9 63.2 397.4 64.3C395.4 68.3 391.5 82.0 389.5 92.0C387.9 100.0 386.9 102.3 385.7 100.8ZM438.4 54.7C449.9 50.8 457.1 38.6 454.2 27.8C450.7 14.6 437.6 6.3 426.1 9.8C424.7 10.2 422.6 10.9 421.5 11.2C409.5 14.5 394.3 34.9 393.1 49.1C392.8 52.6 392.9 52.5 400.1 42.8C404.9 36.5 407.5 35.5 409.0 39.5C413.9 52.6 426.0 58.9 438.4 54.7Z"/><ellipse cx="420" cy="22" rx="8" ry="5" transform="rotate(-35 420 22)" fill="#fff"/><circle cx="436" cy="15" r="2.6" fill="#fff"/></g>
-        <g id="drop2"><path fill="#7fd3ff" d="M515.8 144.0C503.2 140.6 495.5 132.0 492.7 118.2C492.0 114.7 491.9 112.3 492.5 110.2C493.4 106.4 493.5 103.8 492.7 103.4C489.2 101.5 469.0 106.5 457.8 112.1C456.2 112.9 454.5 113.7 454.0 113.8C453.5 113.9 451.1 115.0 448.7 116.2C442.7 119.0 441.2 119.2 441.8 117.3C442.2 116.3 447.0 111.3 449.5 109.4C450.6 108.6 453.2 106.3 455.2 104.4C460.0 99.7 462.0 98.1 469.1 93.4C478.2 87.3 479.1 86.8 484.8 84.4C487.5 83.3 497.6 80.1 500.0 79.6C503.0 79.0 521.0 79.0 524.0 79.6C530.8 81.0 538.0 84.0 541.2 86.7C542.1 87.5 543.8 88.9 544.9 89.8C551.5 94.8 555.0 103.1 555.0 113.5C555.0 119.4 554.9 120.5 554.3 122.5C549.3 139.0 532.4 148.4 515.8 144.0Z"/><path fill="#0c0c0c" d="M515.8 144.0C503.2 140.6 495.5 132.0 492.7 118.2C492.0 114.7 491.9 112.3 492.5 110.2C493.4 106.4 493.5 103.8 492.7 103.4C489.2 101.5 469.0 106.5 457.8 112.1C456.2 112.9 454.5 113.7 454.0 113.8C453.5 113.9 451.1 115.0 448.7 116.2C442.7 119.0 441.2 119.2 441.8 117.3C442.2 116.3 447.0 111.3 449.5 109.4C450.6 108.6 453.2 106.3 455.2 104.4C460.0 99.7 462.0 98.1 469.1 93.4C478.2 87.3 479.1 86.8 484.8 84.4C487.5 83.3 497.6 80.1 500.0 79.6C503.0 79.0 521.0 79.0 524.0 79.6C530.8 81.0 538.0 84.0 541.2 86.7C542.1 87.5 543.8 88.9 544.9 89.8C551.5 94.8 555.0 103.1 555.0 113.5C555.0 119.4 554.9 120.5 554.3 122.5C549.3 139.0 532.4 148.4 515.8 144.0ZM529.3 136.2C540.6 133.1 547.0 124.9 547.0 113.5C547.0 102.9 542.1 95.8 530.9 90.5C521.4 85.9 507.6 85.6 494.7 89.7C485.9 92.5 483.2 95.0 489.4 94.7C502.4 94.1 507.6 95.7 505.0 99.5C501.9 104.1 499.9 111.4 500.6 115.8C503.2 130.6 516.0 139.7 529.3 136.2Z"/><ellipse cx="511" cy="101" rx="8" ry="5" transform="rotate(-35 511 101)" fill="#fff"/><circle cx="527" cy="94" r="2.6" fill="#fff"/></g>
+        <!-- SWEAT. Redrawn: these were traced blobs with the ink carried as a
+             second filled path, which meant the outline was baked geometry and
+             so heavy that at rendered size each drop read as a black squiggle
+             with a sliver of blue inside it. They are stroked now, so the
+             weight is one number -- 8, the same as the cigarette outline, so
+             the small details on this rig agree with each other.
+
+             Shape matters as much as weight. The traced ones curled their tail
+             back on itself, which reads as an apostrophe; a drop in flight is
+             a round head with the point TRAILING. One canonical teardrop is
+             used for both and turned to face the way flick() throws it: -25deg
+             for drop1 against its (-22,-46), 55deg for drop2 against (42,-30).
+
+             They are also about half the size they were. The engine moves them
+             22-46 units while they were 80-113 wide, so they travelled less
+             than their own width and hung by his head like ornaments. Halving
+             the art doubles the apparent travel without touching the motion.
+
+             THE ROTATION IS ON AN INNER GROUP. The engine writes
+             style.transform on #drop1 and #drop2 every frame, and a CSS
+             transform beats an attribute one, so a transform on the ids
+             themselves would be discarded without a word. -->
+        <g id="drop1"><g transform="translate(423 50) rotate(-25)"><path d="M0 -33 C7 -15 20 -3 20 11 A20 20 0 1 1 -20 11 C-20 -3 -7 -15 0 -33 Z" fill="#7fd3ff" stroke="#0c0c0c" stroke-width="8" stroke-linejoin="round"/><ellipse cx="-6" cy="7" rx="6.5" ry="4.5" transform="rotate(-35 -6 7)" fill="#fff"/></g></g>
+        <g id="drop2"><g transform="translate(498 112) rotate(55)"><path d="M0 -33 C7 -15 20 -3 20 11 A20 20 0 1 1 -20 11 C-20 -3 -7 -15 0 -33 Z" fill="#7fd3ff" stroke="#0c0c0c" stroke-width="8" stroke-linejoin="round"/><ellipse cx="-6" cy="7" rx="6.5" ry="4.5" transform="rotate(-35 -6 7)" fill="#fff"/></g></g>
       </g>
       </g>
       <!-- the shades, once they're clear of his face -->

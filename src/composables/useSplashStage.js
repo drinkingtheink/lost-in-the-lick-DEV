@@ -1,4 +1,5 @@
 import { onMounted, onBeforeUnmount } from 'vue'
+import { PIVOT, HIP_L, HIP_R, ANK_L, ANK_R, HEEL_L, HEEL_R, legD } from './rigGeometry.js'
 
 /*
  * The splash stage: logo slam, the rocker's idle/shred loop, the exit sequence
@@ -55,17 +56,13 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
     // throws it off the top of the frame
     emberCore.style.transformBox = "fill-box"; emberCore.style.transformOrigin = "center";
 
-    // Rig points (source-art pixel space)
-    const PIVOT = { x: 310, y: 622 };               // waist: upper body rocks around this
-    const HIP_L = { x: 246, y: 606 }, HIP_R = { x: 371, y: 606 };
-    const ANK_L = { x: 245, y: 652 }, ANK_R = { x: 372, y: 652 };
-    const HEEL_L = { x: 282, y: 728 }, HEEL_R = { x: 348, y: 728 };
+    /* Rig points live in rigGeometry.js, because the reveal card's rocker
+       needs the same skeleton and used to carry a stale copy of it. */
     const MOUTH = { x: 141, y: 394 };               // cigarette hangs from here
     const CIG_TIP = { x: 3, y: 392 };                // lit end
     const cigSpring = { a: -20, v: 0 };
     const puffs = [];
     let puffClock = 0;
-    const REST_LEN = 46;
     const STRAP = { x: 300, y: 500 };                // guitar swings around here
     /* The guitar's own centre, measured off its bbox (x 7..654, y 396..644).
        mod.guitar lifts the NECK about the strap, which is what a player does.
@@ -417,14 +414,7 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
     function mat(t) { return new DOMMatrix(t); }
     function apply(m, p) { const r = m.transformPoint(new DOMPoint(p.x, p.y)); return { x: r.x, y: r.y }; }
 
-    function leg(path, hip, ank, side) {
-      const dx = ank.x - hip.x, dy = ank.y - hip.y;
-      const len = Math.hypot(dx, dy);
-      const slack = Math.max(0, REST_LEN - len) * 1.6 + 2;   // squashed legs bow out (knees!)
-      const mx = (hip.x + ank.x) / 2 + side * slack;
-      const my = (hip.y + ank.y) / 2;
-      path.setAttribute("d", `M${hip.x.toFixed(1)} ${hip.y.toFixed(1)} Q${mx.toFixed(1)} ${my.toFixed(1)} ${ank.x.toFixed(1)} ${ank.y.toFixed(1)}`);
-    }
+    const leg = (path, hip, ank, side) => path.setAttribute("d", legD(hip, ank, side));
 
     let running = true;
     function frame(now) {

@@ -23,29 +23,110 @@
  * document-wide to the splash's defs, which are the identical definitions in
  * the identical coordinate space. Nothing crosses over.
  */
-import { onMounted, ref } from 'vue'
+import { onMounted, onBeforeUnmount, ref } from 'vue'
 import RockerScene from './splash/RockerScene.vue'
+import { PIVOT, HIP_L, HIP_R, ANK_L, ANK_R, legD, rotate } from '../composables/rigGeometry.js'
 
 const scene = ref(null)
+let raf = null
 
 /*
- * leg(path, hip, ank, side) with the rig untransformed:
- *   hip-to-ankle is 46, which is exactly REST_LEN, so the knee bow is the
- *   constant 2 and nothing else; side pushes it out, -1 left and +1 right.
- * Kept here rather than imported because the engine does not export it, and
- * copying four constants is better than widening its surface to reach them.
+ * HE DUCK WALKS, back and forth, for as long as the card is on screen.
+ *
+ * This is why the motion is JavaScript now and not the two keyframes it used
+ * to be. A duck walk IS the leg kick -- take that away and it is a character
+ * sliding sideways -- and #legL/#legR are paths whose `d` has to be rewritten
+ * every frame. CSS cannot do that, and animating the shoes alone would walk
+ * the feet out from under the legs.
+ *
+ * The skeleton and legD() come from rigGeometry.js, shared with the splash
+ * engine. The rest pose used to live here as two hardcoded `d` strings with a
+ * comment warning they would go stale if the rig moved; now there is nothing
+ * to go stale.
  */
-const REST_LEGS = {
-  legL: 'M246 606 Q243.5 629 245 652',
-  legR: 'M371 606 Q373.5 629 372 652',
+const BEAT = 620                  // ms; the tempo the CSS idle used
+const STEP = BEAT                 // one kick per beat
+const LAP = 8 * BEAT              // out and back
+const TRAVEL = 48                 // units each way. The crop widens to match.
+const LIFT = 9                    // hop height
+const KICK = 30                   // how far the leading ankle reaches
+
+/* Him standing, with every offset at zero. Used to MEASURE the crop, and as
+   the still frame under reduced motion. It has to be a separate pose rather
+   than pose(parts, 0): at ms=0 the lean term is at full deflection, so the
+   measurement would have been taken off a leaning figure. */
+function rest(svg) {
+  svg.rig.style.transform = ''
+  svg.top.style.transform = ''
+  if (svg.shoeL) svg.shoeL.style.transform = ''
+  if (svg.shoeR) svg.shoeR.style.transform = ''
+  svg.legL.setAttribute('d', legD(HIP_L, ANK_L, -1))
+  svg.legR.setAttribute('d', legD(HIP_R, ANK_R, 1))
+}
+
+function pose(svg, ms) {
+  const lap = (ms % LAP) / LAP            // 0..1 across the round trip
+  const step = (ms % STEP) / STEP         // 0..1 within one kick
+  const hop = Math.sin(Math.PI * step)
+
+  const shift = TRAVEL * Math.sin(2 * Math.PI * lap)
+  // Lean tracks VELOCITY, not position: upright at the turns, where he has
+  // stopped, and leaning hardest mid-lap where he is actually moving.
+  const vel = Math.cos(2 * Math.PI * lap)
+  // Sign matters and it was wrong first time: positive rotation leans him
+  // right, positive velocity is travelling right, so leaning INTO the walk
+  // means the two share a sign. With -7 he leaned away from where he was
+  // going -- not obviously broken on its own, but the splash's duck walk
+  // leans into it, and the same named move must not lean two ways.
+  const lean = 7 * vel
+  const rise = -LIFT * hop
+
+  // the body swings on the beat as well as leaning into the walk
+  const bang = 5 * Math.sin(2 * Math.PI * step) + lean
+
+  svg.rig.style.transform = `translate(${shift.toFixed(2)}px, ${rise.toFixed(2)}px)`
+  svg.top.style.transform =
+    `translate(${PIVOT.x}px, ${PIVOT.y}px) rotate(${bang.toFixed(2)}deg) translate(${-PIVOT.x}px, ${-PIVOT.y}px)`
+
+  // The trailing leg takes the weight; the leading one kicks out the way he
+  // is going. Ankles are free points, so the kick is an offset and the bent
+  // standing leg falls out of legD's slack term on its own.
+  const reach = KICK * hop, lifted = -0.45 * reach
+  const goingRight = vel > 0
+  const ankL = goingRight ? ANK_L : { x: ANK_L.x - reach, y: ANK_L.y + lifted }
+  const ankR = goingRight ? { x: ANK_R.x + reach, y: ANK_R.y + lifted } : ANK_R
+
+  if (svg.shoeL) svg.shoeL.style.transform = `translate(${(ankL.x - ANK_L.x).toFixed(2)}px, ${(ankL.y - ANK_L.y).toFixed(2)}px)`
+  if (svg.shoeR) svg.shoeR.style.transform = `translate(${(ankR.x - ANK_R.x).toFixed(2)}px, ${(ankR.y - ANK_R.y).toFixed(2)}px)`
+
+  // hips ride the upper body, or the legs detach from the torso as it swings
+  svg.legL.setAttribute('d', legD(rotate(HIP_L, bang, PIVOT), ankL, -1))
+  svg.legR.setAttribute('d', legD(rotate(HIP_R, bang, PIVOT), ankR, 1))
+
+  // the shadow is a sibling of #rig, so it has to be walked by hand
+  if (svg.shadow) {
+    svg.shadow.setAttribute('cx', (335 + shift).toFixed(1))
+    svg.shadow.setAttribute('rx', (250 * (1 - 0.18 * hop)).toFixed(1))
+  }
 }
 
 onMounted(() => {
   const svg = scene.value?.root
   if (!svg) return
-  for (const [id, d] of Object.entries(REST_LEGS)) {
-    svg.querySelector('#' + id)?.setAttribute('d', d)
-  }
+  const el = id => svg.querySelector('#' + id)
+  const parts = { rig: el('rig'), top: el('top'), legL: el('legL'), legR: el('legR'),
+                  shoeL: el('shoeL'), shoeR: el('shoeR'), shadow: el('shadow') }
+  if (!parts.rig || !parts.top || !parts.legL || !parts.legR) return
+
+  /* Reduced motion has to be handled here rather than inherited. The CSS
+     version got it free -- drop the keyframes and he stands in the pose the
+     art was drawn in -- but a rAF loop ignores the kill switch entirely. So
+     pose him once at a standstill and never start. */
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+  /* Rest FIRST, because the crop below is measured off these parts and a
+     walking figure would hand it a different box on every mount. */
+  rest(parts)
   /*
    * CROP TO HIM, measured rather than guessed. The source frame is built for a
    * full-bleed splash and is mostly air; at card size that air is most of the
@@ -62,13 +143,24 @@ onMounted(() => {
   const PARTS = ['topInk', 'cig', 'guitar', 'hand', 'shoeL', 'shoeR', 'legL', 'legR', 'shadow']
   const boxes = PARTS.map(id => svg.querySelector('#' + id)).filter(Boolean).map(el => el.getBBox())
   if (!boxes.length) return
+  /* The crop has to hold the WALK, not just the pose. Measured at rest and
+     then widened by TRAVEL each way, plus the hop vertically -- otherwise he
+     strides straight out of his own viewBox and is clipped at both ends. */
   const PAD = 15
-  const x = Math.min(...boxes.map(b => b.x)) - PAD
-  const y = Math.min(...boxes.map(b => b.y)) - PAD
-  const r = Math.max(...boxes.map(b => b.x + b.width)) + PAD
+  const x = Math.min(...boxes.map(b => b.x)) - PAD - TRAVEL
+  const y = Math.min(...boxes.map(b => b.y)) - PAD - LIFT
+  const r = Math.max(...boxes.map(b => b.x + b.width)) + PAD + TRAVEL
   const b = Math.max(...boxes.map(b => b.y + b.height)) + PAD
   svg.setAttribute('viewBox', `${x} ${y} ${r - x} ${b - y}`)
+
+  // crop is fixed; now he can move
+  if (!still) {
+    const tick = now => { pose(parts, now); raf = requestAnimationFrame(tick) }
+    raf = requestAnimationFrame(tick)
+  }
 })
+
+onBeforeUnmount(() => { if (raf) cancelAnimationFrame(raf) })
 </script>
 
 <template>
@@ -89,28 +181,15 @@ onMounted(() => {
    the only thing left telling you he is standing on something. */
 :deep(#sun), :deep(#drop1), :deep(#drop2) { display: none; }
 
-/* The upper body swings about 310,622 -- the waist point the engine calls
-   PIVOT. It is the right pivot for the same reason there: the tongue's bottom
-   edge sits on it, so the join cannot open however hard he bangs.
+/* NO KEYFRAMES HERE ANY MORE, and that is load-bearing rather than tidying.
+   A running CSS animation on `transform` outranks an inline style, so the
+   rigBang that used to swing #top would have silently beaten everything the
+   walk loop writes -- the same way the splash's ember cannot be brightened
+   through opacity while emberBreathe owns it. The old rule also set
+   transform-origin: 310px 622px, which would then have applied AGAIN on top
+   of the loop's own translate-rotate-translate about the same point.
 
-   Nothing needs declaring for reduced motion. Drop both animations and he is
-   standing still in the pose the artwork was drawn in, which is the correct
-   still frame. */
-:deep(#top) {
-  transform-box: view-box; transform-origin: 310px 622px;
-  animation: rigBang 620ms ease-in-out infinite;
-}
-@keyframes rigBang {
-  0%   { transform: rotate(-6deg); }
-  50%  { transform: rotate(7deg); }
-  100% { transform: rotate(-6deg); }
-}
-
-/* Half a beat out of phase with the swing: in time, he would read as one rigid
-   object on a pivot rather than someone playing. */
-:deep(.scene) { animation: rigHop 620ms ease-in-out infinite; }
-@keyframes rigHop {
-  0%, 50%, 100% { transform: translateY(0); }
-  25%, 75%      { transform: translateY(-2.5%); }
-}
+   Reduced motion is handled in script instead. A rAF loop does not see the
+   CSS kill switch, so the component checks the media query itself and poses
+   him once, standing. */
 </style>

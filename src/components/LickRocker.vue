@@ -16,6 +16,11 @@
  * engine renders legless. The values below are the engine's own leg() at the
  * idle pose, so he stands the way he stands on the splash.
  *
+ * THE SMOKE IS THE SAME TRAP AS THE LEGS. <g id="smokeInk"> and
+ * <g id="smokeFill"> ship EMPTY -- every puff is a <circle> the splash engine
+ * creates at runtime and appends -- so a rig mounted without the engine has a
+ * lit cigarette and nothing coming off it. Emitted here instead, below.
+ *
  * Duplicate ids are fine here, and worth saying why since a second copy of a
  * 33-id SVG looks alarming. The engine resolves everything through
  * root.querySelector() scoped to the SPLASH root, so it can never pick up this
@@ -27,8 +32,11 @@ import { onMounted, onBeforeUnmount, ref } from 'vue'
 import RockerScene from './splash/RockerScene.vue'
 import { PIVOT, HIP_L, HIP_R, ANK_L, ANK_R, legD, rotate } from '../composables/rigGeometry.js'
 
+const SVGNS = 'http://www.w3.org/2000/svg'
+
 const scene = ref(null)
 let raf = null
+let smoke = null
 
 /*
  * HE DUCK WALKS, back and forth, for as long as the card is on screen.
@@ -55,6 +63,91 @@ const KICK = 30                   // how far the leading ankle reaches
    the still frame under reduced motion. It has to be a separate pose rather
    than pose(parts, 0): at ms=0 the lean term is at full deflection, so the
    measurement would have been taken off a leaning figure. */
+/*
+ * SMOKE. Deliberately a smaller, simpler emitter than the splash's rather
+ * than a copy of it: the engine's also has to serve a rocket-exhaust trail
+ * and a puff-rate that moves tempo, neither of which exists on a card.
+ *
+ * Two numbers are tuned AWAY from the engine's, for size. This viewBox is
+ * ~810 units shown in ~104px, so the splash's 18-30 unit puffs would land at
+ * two or three pixels and read as dirt rather than smoke; they are 30-50
+ * here. And they are emitted every 0.14s rather than 0.075, because at this
+ * scale the engine's rate packs them into a solid bar.
+ *
+ * The rest -- rise, drift, wander, the swell-then-shrink radius -- is the
+ * engine's own, so the two read as the same cigarette.
+ */
+const PUFF_EVERY = 0.14
+const PUFF_LIFE = [2.2, 2.8]
+const PUFF_SIZE = [30, 50]
+
+/* Where a puff is born, asked of the DOM rather than taken from a constant.
+   The engine multiplies out its own rig/top/cig matrices to find the tip; the
+   same answer is available by asking the ember where it IS, which cannot go
+   stale if the cigarette is ever re-drawn or re-hung. getCTM() is relative to
+   the viewport, so composing with the smoke layer's inverse puts the point in
+   the coordinate space the puffs are actually appended to. */
+function tipOf(ember, layer) {
+  const b = ember.getBBox()
+  const m = layer.getCTM().inverse().multiply(ember.getCTM())
+  return new DOMPoint(b.x + b.width / 2, b.y + b.height / 2).matrixTransform(m)
+}
+
+function spawn(smoke) {
+  const t = tipOf(smoke.ember, smoke.ink)
+  const ink = document.createElementNS(SVGNS, 'circle')
+  const fill = document.createElementNS(SVGNS, 'circle')
+  smoke.ink.appendChild(ink)
+  smoke.fill.appendChild(fill)
+  smoke.puffs.push({
+    ink, fill, x: t.x, y: t.y, age: 0,
+    life: PUFF_LIFE[0] + Math.random() * (PUFF_LIFE[1] - PUFF_LIFE[0]),
+    size: PUFF_SIZE[0] + Math.random() * (PUFF_SIZE[1] - PUFF_SIZE[0]),
+    seed: Math.random() * 6.28, drift: -14 - Math.random() * 16,
+  })
+  return smoke.puffs[smoke.puffs.length - 1]
+}
+
+function place(s) {
+  const q = s.age / s.life
+  const x = s.x + s.drift * s.age + Math.sin(s.seed + s.age * 2.6) * 14 * Math.min(1, s.age)
+  const y = s.y - 55 * s.age - 5 * s.age * s.age
+  const r = s.size * Math.sin(Math.PI * Math.pow(q, 0.6)) * (0.35 + q)
+  for (const [el, rr] of [[s.ink, r + 4.5], [s.fill, r]]) {
+    el.setAttribute('cx', x.toFixed(1))
+    el.setAttribute('cy', y.toFixed(1))
+    el.setAttribute('r', Math.max(0, rr).toFixed(1))
+  }
+}
+
+function smokeStep(smoke, dt) {
+  smoke.clock += dt
+  while (smoke.clock > PUFF_EVERY) { smoke.clock -= PUFF_EVERY; spawn(smoke) }
+  for (let i = smoke.puffs.length - 1; i >= 0; i--) {
+    const s = smoke.puffs[i]
+    s.age += dt
+    if (s.age >= s.life) { s.ink.remove(); s.fill.remove(); smoke.puffs.splice(i, 1); continue }
+    place(s)
+  }
+}
+
+/* A still curl for reduced motion, for the same reason the rest of this rig
+   declares its resting state: suppressing movement should leave a lit
+   cigarette smoking, not a lit cigarette doing nothing. One spawn per slot
+   across the life, posed once and never stepped. */
+function smokeStill(smoke) {
+  for (let i = 1; i <= 5; i++) {
+    const s = spawn(smoke)
+    s.age = (i / 6) * s.life
+    place(s)
+  }
+}
+
+function clearSmoke(smoke) {
+  for (const s of smoke.puffs) { s.ink.remove(); s.fill.remove() }
+  smoke.puffs.length = 0
+}
+
 function rest(svg) {
   svg.rig.style.transform = ''
   svg.top.style.transform = ''
@@ -118,6 +211,12 @@ onMounted(() => {
                   shoeL: el('shoeL'), shoeR: el('shoeR'), shadow: el('shadow') }
   if (!parts.rig || !parts.top || !parts.legL || !parts.legR) return
 
+  const ember = svg.querySelector('.ember-core')
+  const inkLayer = el('smokeInk'), fillLayer = el('smokeFill')
+  if (ember && inkLayer && fillLayer) {
+    smoke = { ink: inkLayer, fill: fillLayer, ember, puffs: [], clock: 0 }
+  }
+
   /* Reduced motion has to be handled here rather than inherited. The CSS
      version got it free -- drop the keyframes and he stands in the pose the
      art was drawn in -- but a rAF loop ignores the kill switch entirely. So
@@ -153,14 +252,34 @@ onMounted(() => {
   const b = Math.max(...boxes.map(b => b.y + b.height)) + PAD
   svg.setAttribute('viewBox', `${x} ${y} ${r - x} ${b - y}`)
 
+  /* Smoke only AFTER the crop is measured. A puff is a <circle> inside the
+     rig, so emitting first would put whatever happened to be in the air into
+     getBBox() -- and #smokeInk is not even on the crop list, so the box would
+     have quietly varied per mount with nothing naming the cause. */
+  if (smoke) {
+    if (still) smokeStill(smoke)
+  }
+
   // crop is fixed; now he can move
   if (!still) {
-    const tick = now => { pose(parts, now); raf = requestAnimationFrame(tick) }
+    let last = null
+    const tick = now => {
+      pose(parts, now)
+      if (smoke) {
+        const dt = last === null ? 0 : Math.min(0.05, (now - last) / 1000)
+        last = now
+        smokeStep(smoke, dt)
+      }
+      raf = requestAnimationFrame(tick)
+    }
     raf = requestAnimationFrame(tick)
   }
 })
 
-onBeforeUnmount(() => { if (raf) cancelAnimationFrame(raf) })
+onBeforeUnmount(() => {
+  if (raf) cancelAnimationFrame(raf)
+  if (smoke) clearSmoke(smoke)
+})
 </script>
 
 <template>

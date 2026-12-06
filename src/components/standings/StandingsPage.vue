@@ -9,6 +9,7 @@
 import { computed } from 'vue'
 import StationBar from '../round/StationBar.vue'
 import StyleGuide from '../StyleGuide.vue'
+import CrateShot from '../round/CrateShot.vue'
 import { PLAYED, STANDINGS, ROUND, ROUNDS, YOU } from '../../data/tracks.js'
 
 
@@ -39,6 +40,7 @@ const remaining = ROUNDS - PLAYED.length
     />
 
     <section class="head">
+      <CrateShot />
       <div class="head-in">
         <div class="league">
           <b>The Wednesday Crew</b>
@@ -111,11 +113,15 @@ const remaining = ROUNDS - PLAYED.length
 /* The reveal's header is a results sheet ruled in --sun, the round's is a
    shopfront. This one is the league table pinned to the wall: same dark stock,
    ruled in --teal, the ink tokens.css gives to settled and done. */
-.head { position: relative; background: var(--ink); color: var(--white);
+/* Same photo band as the crate's header -- the pages differ only in the rule
+   along the bottom. isolation/overflow are what the shot needs to sit in. */
+.head { position: relative; isolation: isolate; overflow: hidden;
+  background: var(--ink); color: var(--white);
   border-bottom: 5px solid var(--teal);
+  min-height: clamp(260px, 34vh, 380px); display: grid; align-content: center;
   padding: clamp(24px, 4vw, 44px) max(4vw, 16px) clamp(20px, 3vw, 32px);
   --ht: rgba(15, 138, 132, .32); --ht-fade: linear-gradient(to left, #000, transparent 72%); }
-.head-in { max-width: 1180px; margin: 0 auto; display: grid; gap: 12px; }
+.head-in { position: relative; z-index: 1; max-width: 1180px; margin: 0 auto; display: grid; gap: 12px; }
 .league { font-weight: 600; font-size: 14px; display: flex; flex-wrap: wrap; gap: 6px 16px; color: var(--khaki); }
 .league b { background: var(--paper); color: var(--ink); padding: 2px 8px; border-radius: 4px; font-weight: 700; }
 h1 { font-family: "Alfa Slab One", Rockwell, "Roboto Slab", Georgia, serif; font-weight: 400; margin: 0;

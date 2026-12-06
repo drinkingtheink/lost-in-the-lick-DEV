@@ -63,16 +63,23 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
     const puffs = [];
     let puffClock = 0;
     const STRAP = { x: 300, y: 500 };                // guitar swings around here
-    /* The guitar's own centre, measured off its bbox. RE-MEASURED when the
-       Les Paul became a Flying V: x -19.4..657.5, y 350.3..727.6, against the
-       old 7..654 x 396..644. The V hangs 84 units lower, nearly all of it
-       downward, so this moved 11 left and 19 down -- and the spin turns about
-       this point, so a stale value would have wobbled it about something that
-       was no longer the middle of the instrument.
+    /* The guitar's own centre, measured off its bbox. The spin turns about
+       this point, so it must be re-measured whenever the art changes, or the
+       instrument wobbles about something that is no longer its middle.
+
+       It moved twice in a day, so the history is worth keeping:
+         Les Paul        7.0 .. 654.0  x  396.0 .. 644.0  ->  330, 520
+         Flying V (1)  -19.4 .. 657.5  x  350.3 .. 727.6  ->  319, 539
+         Flying V (2)    1.0 .. 657.5  x  369.5 .. 727.5  ->  329, 548
+
+       The first V trace bowed its straight edges -- a Catmull-Rom smoother
+       over RDP-reduced points, right for a curved body and wrong for a wedge
+       -- so it measured a few units fat on the left and top. These are from
+       the corrected trace.
        mod.guitar lifts the NECK about the strap, which is what a player does.
        A twirl is a different thing -- the instrument turning about itself --
        so it gets its own pivot here rather than borrowing the strap's. */
-    const GC = { x: 319, y: 539 };
+    const GC = { x: 329, y: 548 };
     const NECK_DIR = { x: 0.986, y: -0.170 };        // unit vector up the neck
     const FRETS = [0, -34, -12, -50, -24, 6, -40, -8]; // hand positions along the neck (px)
 
@@ -246,13 +253,15 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
              guitar you are spinning.
 
              RETUNED FOR THE FLYING V, which sweeps a true outline radius of
-             386 about GC against the old body's 347. Treating the sweep as a
-             disc of radius 386*twirlS centred at GC.y+twirlY, it clears the
+             374 about GC against the old body's 347. Treating the sweep as a
+             disc of radius 374*twirlS centred at GC.y+twirlY, it clears the
              lenses when that radius is under (GC.y + twirlY - 330). At the
              old 0.74/55 the V missed by 69 units and would have gone straight
              back through his face. 0.62/54 keeps the same low reach the old
-             one had (832) while clearing the lenses by 23 -- more margin than
-             the Les Paul ever had, which was 7.
+             one had (834) while clearing the lenses by 41 -- far more margin
+             than the Les Paul ever had, which was 7. These two numbers held
+             unchanged across the V's re-trace: the corrected art is smaller,
+             so the clearance only improved, from 24 to 41.
 
              Measure the outline, not getBBox and not getBoundingClientRect.
              The first returns a box whose corners are air for a V; the second

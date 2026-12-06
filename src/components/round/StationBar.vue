@@ -37,7 +37,22 @@ defineProps({
 
 <template>
   <header class="bar">
-    <TheLogo class="mark" phase="still" />
+    <!-- The wordmark is the way back to the splash, which is the convention
+         everywhere else on the web. It is only a button when there is a nav
+         to act on: mounted bare in a harness it stays inert artwork rather
+         than a control that does nothing. The aria-label names the ACTION,
+         because TheLogo's own role="img" would otherwise make the button
+         announce as just "Lost in the Lick". -->
+    <button
+      v-if="nav"
+      class="home"
+      type="button"
+      aria-label="Lost in the Lick — back to the start"
+      @click="nav.home()"
+    >
+      <TheLogo class="mark" phase="still" />
+    </button>
+    <TheLogo v-else class="mark" phase="still" />
     <div
       class="onair"
       :class="phase"
@@ -71,6 +86,21 @@ defineProps({
 .bar { background: var(--ink); color: var(--white); display: flex; align-items: center; gap: 18px;
   padding: 10px max(4vw, 16px); position: sticky; top: 0; z-index: 5; border-bottom: 4px solid var(--hot); }
 .mark { height: 44px; width: auto; flex: none; --logo-ink: var(--white); }
+
+/* No chrome -- it has to read as the wordmark, not as a button sitting in the
+   bar. The affordance is the ghost copy warming from hot to sun on hover,
+   which is the logo's own vocabulary rather than a borrowed hover plate. */
+.home { appearance: none; background: none; border: 0; padding: 0; margin: 0;
+  display: flex; cursor: pointer; flex: none; border-radius: 4px; }
+/* The ghost SNAPS from hot to sun; it is not transitioned, and deliberately
+   not. A custom property does not interpolate without @property, and
+   registering --logo-ghost would be worse than the snap: TheLogo reads it as
+   `var(--logo-ghost, var(--hot))`, and a registered property always has a
+   value, so the fallback every other use of the logo relies on would stop
+   resolving. A hard cut is the house style anyway. */
+.home:hover { --logo-ghost: var(--sun); }
+.home:active .mark { transform: translateY(1px); }
+.home:focus-visible { outline: 2px solid var(--sun); outline-offset: 3px; }
 .onair { display: flex; align-items: center; gap: 8px; font: 700 12px/1 "Work Sans", sans-serif; letter-spacing: .14em;
   padding: 7px 10px; border: 2px solid var(--hot); border-radius: 6px; color: var(--hot); flex: none; }
 .onair i { width: 10px; height: 10px; border-radius: 50%; background: var(--hot); box-shadow: 0 0 10px var(--hot); animation: lamp 1.6s ease-in-out infinite; }

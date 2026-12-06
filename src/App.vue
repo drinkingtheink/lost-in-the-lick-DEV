@@ -34,8 +34,19 @@ function go(next) {
 }
 
 /* The station bar is on every inner screen and is where navigation lives, so
-   it injects this rather than each page passing it down. */
-provide('litl-nav', { current: view, go, resultsIn })
+   it injects this rather than each page passing it down.
+
+   `home` goes through the splash's own replay() rather than just setting
+   view = 'splash'. The splash is never unmounted -- it only hides -- so it
+   still holds whatever state the exit sequence left behind: a disabled Enter
+   button, the iris mid-wipe, the shades lying where they fell, the logo
+   stuck in its blast classes. replay() unwinds all of that and emits
+   leave-app, which is what actually moves the view. Setting the view alone
+   would show the splash in the pose it was abandoned in. */
+provide('litl-nav', {
+  current: view, go, resultsIn,
+  home: () => splash.value?.replay(),
+})
 
 function toReveal(votes) {
   yourVotes.value = { ...votes }

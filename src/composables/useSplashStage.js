@@ -63,23 +63,34 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
     const puffs = [];
     let puffClock = 0;
     const STRAP = { x: 300, y: 500 };                // guitar swings around here
-    /* The guitar's own centre, measured off its bbox. The spin turns about
-       this point, so it must be re-measured whenever the art changes, or the
-       instrument wobbles about something that is no longer its middle.
+    /* THE GUITAR'S OWN CENTRE IS MEASURED, NOT WRITTEN DOWN. The spin turns
+       about it, and since the picker landed there is no single right answer:
+       both bodies live in #guitar with one display:none, and their centres
+       sit 29 units apart vertically.
 
-       It moved twice in a day, so the history is worth keeping:
-         Les Paul        7.0 .. 654.0  x  396.0 .. 644.0  ->  330, 520
-         Flying V (1)  -19.4 .. 657.5  x  350.3 .. 727.6  ->  319, 539
-         Flying V (2)    1.0 .. 657.5  x  369.5 .. 727.5  ->  329, 548
+         glp  6.8 .. 654.0  x  395.7 .. 643.3  ->  330.4, 519.5   (outline r 337)
+         v    1.0 .. 657.5  x  369.5 .. 727.5  ->  329.3, 548.5   (outline r 374)
 
-       The first V trace bowed its straight edges -- a Catmull-Rom smoother
-       over RDP-reduced points, right for a curved body and wrong for a wedge
-       -- so it measured a few units fat on the left and top. These are from
-       the corrected trace.
-       mod.guitar lifts the NECK about the strap, which is what a player does.
-       A twirl is a different thing -- the instrument turning about itself --
-       so it gets its own pivot here rather than borrowing the strap's. */
-    const GC = { x: 329, y: 548 };
+       A constant spins whichever instrument it was not measured from about a
+       point 29 off its middle. Two constants and a lookup would go stale the
+       moment a third guitar is added -- which useGuitar.js is explicitly
+       built to make easy -- so this asks the DOM instead and cannot drift.
+
+       Taken once per spin rather than per frame: getBBox forces layout, and
+       the answer cannot change mid-move. Cleared whenever a move STARTS as
+       well as when the twirl returns to zero -- clearing on zero alone was
+       not enough, because a spin restarted before the previous one finished
+       never passes through zero and silently kept the old instrument's
+       pivot. That is exactly how a stale pivot would reach anyone: not from
+       the picker, but from two spins in quick succession. Two properties make it correct here:
+       getBBox ignores the element's OWN transform, so it is safe to call
+       while the guitar is mid-rotation, and it excludes display:none
+       children, so it naturally returns whichever body is showing. */
+    let spinGC = null;
+    const guitarCentre = () => {
+      const b = guitar.getBBox();
+      return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+    };
     const NECK_DIR = { x: 0.986, y: -0.170 };        // unit vector up the neck
     const FRETS = [0, -34, -12, -50, -24, 6, -40, -8]; // hand positions along the neck (px)
 
@@ -252,16 +263,15 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
              He has to hold it AWAY from himself, which is what you do with a
              guitar you are spinning.
 
-             RETUNED FOR THE FLYING V, which sweeps a true outline radius of
-             374 about GC against the old body's 347. Treating the sweep as a
-             disc of radius 374*twirlS centred at GC.y+twirlY, it clears the
+             TUNED TO CLEAR HIS FACE ON BOTH INSTRUMENTS. Treating the sweep
+             as a disc of radius r*twirlS centred at GC.y+twirlY, it clears the
              lenses when that radius is under (GC.y + twirlY - 330). At the
              old 0.74/55 the V missed by 69 units and would have gone straight
-             back through his face. 0.62/54 keeps the same low reach the old
-             one had (834) while clearing the lenses by 41 -- far more margin
-             than the Les Paul ever had, which was 7. These two numbers held
-             unchanged across the V's re-trace: the corrected art is smaller,
-             so the clearance only improved, from 24 to 41.
+             back through his face. Measured on the rendered outline through
+             a whole spin, 0.62/54 clears the lenses by 39 on the glp and 34
+             on the V, against the 7 the original body had, and bottoms out
+             at 792 and 835. One tuning covers both instruments, so the only
+             thing the picker changes is where the spin pivots.
 
              Measure the outline, not getBBox and not getBoundingClientRect.
              The first returns a box whose corners are air for a V; the second
@@ -428,7 +438,7 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
          before that the drop owns the rig. The encore's own transform still
          wins, because the mod.lift branch below is an else-if behind it. */
       if (exitT < 0 && playing && (retT < 0 || retLanded)) {
-        if (!active && beats >= nextMoveBeat) { active = pickMove(); moveStart = Math.ceil(beats); }
+        if (!active && beats >= nextMoveBeat) { active = pickMove(); moveStart = Math.ceil(beats); spinGC = null; }
         if (active) {
           const mt = (beats - moveStart) / active.beats;
           if (mt >= 1) { active = null; nextMoveBeat = beats + 6 + Math.random() * 10; }
@@ -501,7 +511,7 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
              that move was dropped; the spin is the other whole-body gesture
              and it needs no second hand.) */
           const big = MOVES.find(m => m.name === "spin");
-          if (big) { active = big; moveStart = beats; nextMoveBeat = Infinity; }
+          if (big) { active = big; moveStart = beats; nextMoveBeat = Infinity; spinGC = null; }
         }
         const st = clamp(a / 0.55, 0, 1);
         const live = retLanded && st < 1;
@@ -600,8 +610,10 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
       const unSquash = `translate(${PIVOT.x}px, ${PIVOT.y}px) scale(${1 / sx}, ${1 / sy}) skewX(${-jelly.k}deg) translate(${-PIVOT.x}px, ${-PIVOT.y}px) `;
       /* Two rotations, innermost first: the instrument turns about its own
          centre, and THEN the whole thing hangs and swings from the strap. */
-      const twirlT = mod.twirl
-        ? ` translate(0px, ${mod.twirlY.toFixed(2)}px) translate(${GC.x}px, ${GC.y}px) rotate(${mod.twirl.toFixed(2)}deg) scale(${mod.twirlS.toFixed(4)}) translate(${-GC.x}px, ${-GC.y}px)`
+      if (!mod.twirl) spinGC = null;
+      else if (!spinGC) spinGC = guitarCentre();
+      const twirlT = spinGC
+        ? ` translate(0px, ${mod.twirlY.toFixed(2)}px) translate(${spinGC.x.toFixed(1)}px, ${spinGC.y.toFixed(1)}px) rotate(${mod.twirl.toFixed(2)}deg) scale(${mod.twirlS.toFixed(4)}) translate(${-spinGC.x.toFixed(1)}px, ${-spinGC.y.toFixed(1)}px)`
         : "";
       guitar.style.transform = unSquash + `translate(${STRAP.x}px, ${STRAP.y + spring.y}px) rotate(${(spring.a + mod.guitar).toFixed(2)}deg) translate(${-STRAP.x}px, ${-STRAP.y}px)` + twirlT;
 
@@ -878,7 +890,7 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
       const mv = MOVES.find(m => m.name === name);
       if (!mv || exitT >= 0 || retT >= 0) return false;
       if (!playing) setPlaying(true);
-      active = mv; moveStart = Math.ceil(beats); nextMoveBeat = Infinity;
+      active = mv; moveStart = Math.ceil(beats); nextMoveBeat = Infinity; spinGC = null;
       return true;
     }
     if (import.meta.env.DEV) {

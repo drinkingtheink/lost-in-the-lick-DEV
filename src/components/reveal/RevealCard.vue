@@ -10,6 +10,7 @@
  */
 import { computed } from 'vue'
 import EmberSparks from '../EmberSparks.vue'
+import LickRocker from '../LickRocker.vue'
 
 const props = defineProps({
   place: { type: Number, required: true },
@@ -48,6 +49,14 @@ const printDelay = computed(() => `${0.3 + (props.place - 1) * 0.15}s`)
       <span class="label">{{ by }}</span>
       <span class="hole"></span>
       <span class="cat">{{ cat }}</span>
+    </div>
+
+    <!-- The winner gets The Lick losing it in the margin. He is parked in the
+         dead space the two narrow columns leave below the record, which exists
+         because the card is as tall as the liner notes and those columns are
+         not. -->
+    <div v-if="place === 1" class="rocker" aria-hidden="true">
+      <LickRocker />
     </div>
 
     <div class="body">
@@ -97,6 +106,30 @@ const printDelay = computed(() => `${0.3 + (props.place - 1) * 0.15}s`)
   background: radial-gradient(circle, rgba(255, 150, 40, .85), rgba(255, 79, 46, .4) 52%, transparent 72%);
   opacity: .8; animation: discBlaze 1.5s ease-in-out infinite;
 }
+
+/* ABSOLUTE, NOT A GRID ROW. As a row he would set his own height and push the
+   card taller whenever the notes ran short -- the figure would be deciding the
+   card's size, which is backwards. Pinned between the foot of the record and
+   the card's bottom padding he takes exactly the room that is going spare and
+   none that is not: he shrinks on a card with one note and disappears rather
+   than overflow on a card with none.
+
+   He is centred on the RECORD's column rather than on both narrow columns: the
+   place number is small and right-aligned, so the visual weight above him is
+   the record alone, and centring on the pair left him reading as off to one
+   side of it. No overflow:hidden -- the guitar overhangs the viewBox by design,
+   and it only ever overhangs into the card's own white. */
+.rocker {
+  position: absolute;
+  left: 86px;            /* 16 padding + 54 place + 16 gap */
+  width: 104px;          /* the record's column, so he lines up under it */
+  top: 136px;            /* 16 padding + 104 record + 16 gap */
+  bottom: 16px;
+  pointer-events: none;
+}
+/* The rig fills the box; the box is what decides how big he is, and the box is
+   whatever the notes left over. RockerScene sizes itself to its parent, so
+   there is nothing to set here beyond the room. */
 
 .place {
   font-family: "Alfa Slab One", Rockwell, Georgia, serif; font-size: 34px; line-height: 1;
@@ -165,6 +198,8 @@ h3 { font-family: "Alfa Slab One", Rockwell, Georgia, serif; font-weight: 400;
 
 @media (max-width: 600px) {
   .result { grid-template-columns: 36px 76px minmax(0, 1fr); gap: 10px; padding: 12px; }
+  /* 12 padding + 36 place + 10 gap across; 12 + 76 record + 10 gap down */
+  .rocker { left: 58px; width: 76px; top: 98px; bottom: 12px; }
   .place { font-size: 24px; }
   .disc { width: 76px; height: 76px;
     background: radial-gradient(circle, var(--label-tint) 0 23px, var(--label) 23px 25px, var(--ink) 25px 26px, #151515 26px),

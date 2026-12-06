@@ -61,6 +61,18 @@ defineExpose({ root })
       <g id="shoeR"><path fill="#fff" d="M436.8 743.5C435.7 743.2 433.4 743.0 430.0 743.0C426.5 743.0 424.2 742.8 423.0 742.5C422.0 742.2 420.0 742.0 418.5 742.0C417.0 742.0 415.0 741.8 414.0 741.5C413.0 741.2 411.7 741.0 411.1 741.0C410.5 741.0 409.0 740.8 407.9 740.5C405.9 740.1 403.6 739.6 398.0 738.5C391.0 737.1 383.0 734.9 372.2 731.2C364.4 728.6 362.4 727.8 357.7 725.9C356.7 725.4 355.1 724.8 354.2 724.5C351.0 723.3 349.0 720.1 349.0 716.0C349.0 715.4 348.8 714.0 348.5 713.0C348.2 711.9 348.0 709.6 348.0 707.0C348.0 704.4 347.8 702.1 347.5 701.0C346.8 698.4 346.8 687.9 347.5 684.8C348.3 681.5 347.9 680.6 344.4 676.9C340.3 672.6 340.2 672.2 340.2 666.5C340.2 662.0 340.2 661.8 341.2 659.6C342.4 657.1 346.4 652.7 348.7 651.3C349.4 650.9 351.0 649.9 352.1 649.2C353.2 648.5 354.9 647.7 355.8 647.3C356.7 646.9 358.0 646.3 358.7 645.9C359.8 645.2 359.9 645.2 379.0 645.2L398.2 645.2L401.7 646.9C406.2 649.1 409.2 651.4 411.3 654.1C413.2 656.6 414.1 657.0 417.1 657.0C418.3 657.0 419.7 657.2 420.3 657.4C421.0 657.6 423.2 657.9 425.3 658.0C427.4 658.1 430.0 658.4 431.0 658.6C435.4 659.5 437.3 659.8 439.0 660.0C448.6 661.2 466.6 666.8 476.4 671.7C497.9 682.4 507.1 693.6 507.1 709.0C507.1 720.0 502.6 728.2 493.1 734.6C488.1 738.0 476.4 742.0 471.5 742.0C470.6 742.0 469.0 742.2 468.0 742.5C466.8 742.8 464.5 743.0 461.0 743.0C457.5 743.0 455.2 743.2 454.0 743.5C451.5 744.2 439.3 744.2 436.8 743.5Z"/><path fill="#0c0c0c" d="M436.8 743.5C435.7 743.2 433.4 743.0 430.0 743.0C426.5 743.0 424.2 742.8 423.0 742.5C422.0 742.2 420.0 742.0 418.5 742.0C417.0 742.0 415.0 741.8 414.0 741.5C413.0 741.2 411.7 741.0 411.1 741.0C410.5 741.0 409.0 740.8 407.9 740.5C405.9 740.1 403.6 739.6 398.0 738.5C391.0 737.1 383.0 734.9 372.2 731.2C364.4 728.6 362.4 727.8 357.7 725.9C356.7 725.4 355.1 724.8 354.2 724.5C351.0 723.3 349.0 720.1 349.0 716.0C349.0 715.4 348.8 714.0 348.5 713.0C348.2 711.9 348.0 709.6 348.0 707.0C348.0 704.4 347.8 702.1 347.5 701.0C346.8 698.4 346.8 687.9 347.5 684.8C348.3 681.5 347.9 680.6 344.4 676.9C340.3 672.6 340.2 672.2 340.2 666.5C340.2 662.0 340.2 661.8 341.2 659.6C342.4 657.1 346.4 652.7 348.7 651.3C349.4 650.9 351.0 649.9 352.1 649.2C353.2 648.5 354.9 647.7 355.8 647.3C356.7 646.9 358.0 646.3 358.7 645.9C359.8 645.2 359.9 645.2 379.0 645.2L398.2 645.2L401.7 646.9C406.2 649.1 409.2 651.4 411.3 654.1C413.2 656.6 414.1 657.0 417.1 657.0C418.3 657.0 419.7 657.2 420.3 657.4C421.0 657.6 423.2 657.9 425.3 658.0C427.4 658.1 430.0 658.4 431.0 658.6C435.4 659.5 437.3 659.8 439.0 660.0C448.6 661.2 466.6 666.8 476.4 671.7C497.9 682.4 507.1 693.6 507.1 709.0C507.1 720.0 502.6 728.2 493.1 734.6C488.1 738.0 476.4 742.0 471.5 742.0C470.6 742.0 469.0 742.2 468.0 742.5C466.8 742.8 464.5 743.0 461.0 743.0C457.5 743.0 455.2 743.2 454.0 743.5C451.5 744.2 439.3 744.2 436.8 743.5ZM457.1 734.5C458.2 734.2 460.7 733.9 462.6 733.9C464.6 733.8 466.6 733.6 467.1 733.4C467.6 733.2 468.6 733.0 469.3 733.0C474.5 733.0 488.7 727.5 488.7 725.4C488.7 724.8 487.6 724.9 485.4 725.7C480.3 727.6 466.6 731.0 464.2 731.0C463.4 731.0 461.9 731.2 460.8 731.5C459.2 731.9 456.9 732.0 448.2 732.0C438.3 732.0 432.3 732.3 432.3 733.0C432.3 733.2 435.1 734.3 436.7 734.7C438.6 735.2 455.1 735.0 457.1 734.5ZM427.4 733.5C429.2 733.2 429.0 732.9 426.5 732.0C424.7 731.4 423.9 731.3 422.2 731.5C420.6 731.6 419.8 731.5 418.4 731.0C417.4 730.6 415.9 730.3 415.0 730.3C414.1 730.3 412.8 730.1 412.1 729.8C411.5 729.6 410.5 729.3 410.1 729.3C409.6 729.3 408.4 729.1 407.2 728.9C404.4 728.2 400.4 727.4 398.8 727.2C398.1 727.0 396.7 726.7 395.7 726.3C394.8 726.0 392.1 725.2 389.7 724.6C387.4 724.1 384.3 723.2 382.9 722.7C381.5 722.1 379.5 721.5 378.4 721.3C377.4 721.1 376.1 720.7 375.5 720.4C374.6 719.9 365.9 716.8 363.0 715.9C361.4 715.4 360.5 715.7 361.0 716.7C361.4 717.5 363.1 718.3 366.2 719.3C367.4 719.8 369.0 720.4 369.7 720.7C371.3 721.5 379.5 724.2 382.1 724.8C383.2 725.1 384.9 725.6 385.7 725.8C386.5 726.1 389.3 726.9 392.0 727.5C394.7 728.1 397.6 728.9 398.5 729.2C399.5 729.4 400.6 729.7 401.0 729.7C401.4 729.7 402.6 729.9 403.8 730.1C409.4 731.5 410.6 731.7 412.0 731.7C412.9 731.7 414.2 731.9 415.0 732.2C416.1 732.6 417.1 732.7 418.7 732.5C420.4 732.4 421.2 732.5 422.5 733.0C424.3 733.7 425.4 733.8 427.4 733.5ZM466.1 724.5C467.2 724.3 469.4 723.8 470.8 723.5C480.2 721.5 496.1 713.7 497.9 710.3C499.9 706.4 496.0 696.7 491.0 693.0C489.8 692.1 488.5 691.0 488.2 690.6C487.5 689.9 483.0 686.3 481.4 685.3C478.1 683.1 464.3 692.3 458.7 700.5C453.7 707.8 449.3 722.0 451.5 724.2C452.5 725.2 462.2 725.4 466.1 724.5ZM429.6 697.2C430.1 696.9 431.5 695.2 433.0 692.9C439.9 682.2 441.3 680.1 442.5 679.4C443.1 679.0 444.5 677.9 445.6 676.9C446.6 676.0 447.9 674.9 448.4 674.5C449.7 673.4 449.6 672.2 448.3 671.7C447.0 671.1 444.7 672.2 442.0 674.6C441.0 675.5 439.4 676.8 438.4 677.4C437.5 678.1 435.9 679.7 435.0 680.9C434.1 682.2 432.5 684.2 431.5 685.5C429.7 687.8 426.6 693.4 426.2 695.1C425.8 696.9 427.8 698.1 429.6 697.2ZM419.6 692.5C420.1 691.7 421.2 689.9 422.0 688.5C426.4 681.1 429.0 677.4 431.9 674.3C435.1 670.9 435.6 669.9 434.1 669.7C433.1 669.6 423.0 679.2 420.7 682.4C419.0 684.9 416.4 689.8 416.0 691.5C415.2 694.2 418.1 695.0 419.6 692.5ZM408.7 690.0C409.1 689.8 409.9 688.4 410.6 686.9C412.1 683.8 418.2 674.4 420.5 671.7C422.1 669.8 422.3 669.4 421.6 669.1C417.7 667.7 403.5 688.0 406.9 690.0C407.7 690.4 407.9 690.4 408.7 690.0ZM377.0 677.5C378.0 677.2 379.6 677.0 380.5 677.0C387.5 677.0 400.2 670.7 403.4 665.7C405.0 663.1 404.3 659.5 401.7 657.3C400.7 656.5 390.3 652.7 389.0 652.7C386.1 652.7 386.2 659.7 389.2 662.2C390.9 663.6 391.2 664.4 390.5 665.5C389.4 667.2 382.9 670.0 380.1 670.0C379.5 670.0 378.0 670.2 376.9 670.5C374.7 671.1 372.4 671.0 368.9 670.4C367.9 670.2 366.2 669.9 365.2 669.7C359.5 668.7 358.3 667.4 359.3 663.7C361.2 656.9 359.4 655.3 354.2 659.2C349.0 663.0 347.8 666.7 350.4 670.4C352.3 673.2 361.7 677.0 366.6 677.0C367.4 677.0 368.9 677.2 369.8 677.5C372.1 678.1 374.8 678.1 377.0 677.5Z"/></g>
 
       <g id="top">
+        <!-- The arc the strumming hand sweeps, drawn by the engine and empty
+             otherwise. Without it the windmill is a small hand orbiting a
+             long way from a character who has no arms, and it reads as a
+             detached blob rather than a swing.
+
+             FIRST child of #top on purpose, so it passes BEHIND him. Drawn
+             after the body it cut a dark streak across his face and read as
+             damage to the artwork rather than as speed. Still inside #top, so
+             it shares the hand's frame and the two cannot drift apart when
+             the body swings. -->
+        <path id="swing" fill="none" stroke="#0c0c0c" stroke-linecap="round" stroke-width="0"/>
+
         <g id="cig">
           <!-- Rebuilt from a traced slab that read as a harmonica. Slimmer body,
                white paper, tan filter at the mouth, and an exposed coal. The lit tip stays at local (3, 392): the engine
@@ -175,36 +187,41 @@ defineExpose({ root })
           </g>
         </g>
         <!-- SWEAT. Stroked rather than traced, so the outline weight is one
-             number -- 8, matching the cigarette, so the small details on this
-             rig agree. One canonical teardrop, used for both.
+             number -- 8, matching the cigarette.
 
-             WHICH WAY A DROP FACES IS NOT A FREE CHOICE, and getting it wrong
-             is very visible: a drop in flight is a comet, bulb LEADING and
-             point TRAILING, and the point therefore aims back at the head it
-             came off. The angles are derived from flick()'s own dx/dy rather
-             than eyeballed -- apex must point opposite the travel, and the
-             canonical apex is at -90deg, so:
+             PROXIMITY IS THE WHOLE THING, and it is what two earlier passes
+             got wrong. flick() moves these about 50 units. Parked 150 units
+             out in open air, as they were, that is not a departure: they fade
+             up in empty space, bob, and fade out, and no amount of correct
+             facing makes that read as sweat leaving a head. They are now set
+             just clear of the tongue's actual outline -- measured with
+             isPointInFill, not guessed off the bounding box, because the
+             tongue leans and its bbox corners are nowhere near its edge:
 
+               y=220  the outline runs x 226..458
+               y=250  the outline runs x 200..450
+
+             so drop1 sits at 173,230 off the upper left and drop2 at 503,200
+             off the upper right, each about 8 units clear of the ink. Now the
+             50 units of travel start AT him and carry away, which is the only
+             thing that reads.
+
+             FACING, from flick()'s own dx/dy. A drop in flight is a comet --
+             bulb leading, point trailing -- so the point aims back at the head
+             it came off. Canonical apex is -90deg, so:
                drop1  travel (-22,-46) = -115.6deg  ->  rotate(154)
                drop2  travel ( 42,-30) =  -35.5deg  ->  rotate(-126)
 
-             POSITION IS PART OF THE SAME SUM. drop1 is thrown up-LEFT, so it
-             has to sit off his upper left; parked up-right, as both drops were,
-             it flew back across his own head. Each one is now placed along its
-             own travel ray out from the top corner of the head, so it is
-             leaving him rather than crossing him.
+             The highlight is OUTSIDE the rotation: light on this poster comes
+             from the upper left and does not care which way a drop faces, so a
+             highlight that rotated with the shape would put the two drops
+             under two different suns.
 
-             The highlight is OUTSIDE the rotation on purpose. Light on this
-             poster comes from the upper left and does not care which way a
-             drop is facing, so a highlight that rotated with the shape would
-             put the two drops under two different suns. It is positioned off
-             the rotated bulb centre instead.
-
-             The rotation is on an INNER group: the engine writes
-             style.transform on #drop1 and #drop2 every frame, and a CSS
+             The rotation is on an INNER group, because the engine writes
+             style.transform on #drop1 and #drop2 every frame and a CSS
              transform beats an attribute one. -->
-        <g id="drop1"><g transform="translate(137 77)"><g transform="rotate(154)"><path d="M0 -33 C7 -15 20 -3 20 11 A20 20 0 1 1 -20 11 C-20 -3 -7 -15 0 -33 Z" fill="#7fd3ff" stroke="#0c0c0c" stroke-width="8" stroke-linejoin="round"/></g><ellipse cx="-10.7" cy="-14.9" rx="6.5" ry="4.5" transform="rotate(-35 -10.7 -14.9)" fill="#fff"/></g></g>
-        <g id="drop2"><g transform="translate(568 131)"><g transform="rotate(-126)"><path d="M0 -33 C7 -15 20 -3 20 11 A20 20 0 1 1 -20 11 C-20 -3 -7 -15 0 -33 Z" fill="#7fd3ff" stroke="#0c0c0c" stroke-width="8" stroke-linejoin="round"/></g><ellipse cx="3.0" cy="-11.4" rx="6.5" ry="4.5" transform="rotate(-35 3.0 -11.4)" fill="#fff"/></g></g>
+        <g id="drop1"><g transform="translate(173 230)"><g transform="rotate(154)"><path d="M0 -33 C7 -15 20 -3 20 11 A20 20 0 1 1 -20 11 C-20 -3 -7 -15 0 -33 Z" fill="#7fd3ff" stroke="#0c0c0c" stroke-width="8" stroke-linejoin="round"/></g><ellipse cx="-10.7" cy="-14.9" rx="6.5" ry="4.5" transform="rotate(-35 -10.7 -14.9)" fill="#fff"/></g></g>
+        <g id="drop2"><g transform="translate(503 200)"><g transform="rotate(-126)"><path d="M0 -33 C7 -15 20 -3 20 11 A20 20 0 1 1 -20 11 C-20 -3 -7 -15 0 -33 Z" fill="#7fd3ff" stroke="#0c0c0c" stroke-width="8" stroke-linejoin="round"/></g><ellipse cx="3.0" cy="-11.4" rx="6.5" ry="4.5" transform="rotate(-35 3.0 -11.4)" fill="#fff"/></g></g>
       </g>
       </g>
       <!-- the shades, once they're clear of his face -->

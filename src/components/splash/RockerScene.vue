@@ -174,30 +174,37 @@ defineExpose({ root })
             </g>
           </g>
         </g>
-        <!-- SWEAT. Redrawn: these were traced blobs with the ink carried as a
-             second filled path, which meant the outline was baked geometry and
-             so heavy that at rendered size each drop read as a black squiggle
-             with a sliver of blue inside it. They are stroked now, so the
-             weight is one number -- 8, the same as the cigarette outline, so
-             the small details on this rig agree with each other.
+        <!-- SWEAT. Stroked rather than traced, so the outline weight is one
+             number -- 8, matching the cigarette, so the small details on this
+             rig agree. One canonical teardrop, used for both.
 
-             Shape matters as much as weight. The traced ones curled their tail
-             back on itself, which reads as an apostrophe; a drop in flight is
-             a round head with the point TRAILING. One canonical teardrop is
-             used for both and turned to face the way flick() throws it: -25deg
-             for drop1 against its (-22,-46), 55deg for drop2 against (42,-30).
+             WHICH WAY A DROP FACES IS NOT A FREE CHOICE, and getting it wrong
+             is very visible: a drop in flight is a comet, bulb LEADING and
+             point TRAILING, and the point therefore aims back at the head it
+             came off. The angles are derived from flick()'s own dx/dy rather
+             than eyeballed -- apex must point opposite the travel, and the
+             canonical apex is at -90deg, so:
 
-             They are also about half the size they were. The engine moves them
-             22-46 units while they were 80-113 wide, so they travelled less
-             than their own width and hung by his head like ornaments. Halving
-             the art doubles the apparent travel without touching the motion.
+               drop1  travel (-22,-46) = -115.6deg  ->  rotate(154)
+               drop2  travel ( 42,-30) =  -35.5deg  ->  rotate(-126)
 
-             THE ROTATION IS ON AN INNER GROUP. The engine writes
+             POSITION IS PART OF THE SAME SUM. drop1 is thrown up-LEFT, so it
+             has to sit off his upper left; parked up-right, as both drops were,
+             it flew back across his own head. Each one is now placed along its
+             own travel ray out from the top corner of the head, so it is
+             leaving him rather than crossing him.
+
+             The highlight is OUTSIDE the rotation on purpose. Light on this
+             poster comes from the upper left and does not care which way a
+             drop is facing, so a highlight that rotated with the shape would
+             put the two drops under two different suns. It is positioned off
+             the rotated bulb centre instead.
+
+             The rotation is on an INNER group: the engine writes
              style.transform on #drop1 and #drop2 every frame, and a CSS
-             transform beats an attribute one, so a transform on the ids
-             themselves would be discarded without a word. -->
-        <g id="drop1"><g transform="translate(423 50) rotate(-25)"><path d="M0 -33 C7 -15 20 -3 20 11 A20 20 0 1 1 -20 11 C-20 -3 -7 -15 0 -33 Z" fill="#7fd3ff" stroke="#0c0c0c" stroke-width="8" stroke-linejoin="round"/><ellipse cx="-6" cy="7" rx="6.5" ry="4.5" transform="rotate(-35 -6 7)" fill="#fff"/></g></g>
-        <g id="drop2"><g transform="translate(498 112) rotate(55)"><path d="M0 -33 C7 -15 20 -3 20 11 A20 20 0 1 1 -20 11 C-20 -3 -7 -15 0 -33 Z" fill="#7fd3ff" stroke="#0c0c0c" stroke-width="8" stroke-linejoin="round"/><ellipse cx="-6" cy="7" rx="6.5" ry="4.5" transform="rotate(-35 -6 7)" fill="#fff"/></g></g>
+             transform beats an attribute one. -->
+        <g id="drop1"><g transform="translate(137 77)"><g transform="rotate(154)"><path d="M0 -33 C7 -15 20 -3 20 11 A20 20 0 1 1 -20 11 C-20 -3 -7 -15 0 -33 Z" fill="#7fd3ff" stroke="#0c0c0c" stroke-width="8" stroke-linejoin="round"/></g><ellipse cx="-10.7" cy="-14.9" rx="6.5" ry="4.5" transform="rotate(-35 -10.7 -14.9)" fill="#fff"/></g></g>
+        <g id="drop2"><g transform="translate(568 131)"><g transform="rotate(-126)"><path d="M0 -33 C7 -15 20 -3 20 11 A20 20 0 1 1 -20 11 C-20 -3 -7 -15 0 -33 Z" fill="#7fd3ff" stroke="#0c0c0c" stroke-width="8" stroke-linejoin="round"/></g><ellipse cx="3.0" cy="-11.4" rx="6.5" ry="4.5" transform="rotate(-35 3.0 -11.4)" fill="#fff"/></g></g>
       </g>
       </g>
       <!-- the shades, once they're clear of his face -->

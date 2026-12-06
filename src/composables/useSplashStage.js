@@ -310,6 +310,36 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
           m.drive  = 1.25;
         },
       },
+      {
+        /* He holds it up at the sun and lets it ring.
+
+           The only move that touches the TEMPO, which is the point: the whole
+           loop is timed off beats, so halving the clock retimes the springs,
+           the foot taps and the fretting hand with it instead of just playing
+           the same thing slower.
+
+           That cuts both ways and is worth stating plainly. A move's own
+           length is in beats too, so slowing the clock stretches the move.
+           At the 0.38 multiplier this started on, twelve beats ran nearly
+           sixteen seconds. Seven beats at a 0.58 floor measured 5.75s, still
+           the longest thing here by a clear margin; six comes out near five,
+           which is a held note rather than an interlude. A tempo multiplier
+           of ZERO would stop the clock, and a move whose length is counted in
+           beats could then never reach its own end -- do not let this floor
+           go near it. */
+        name: "feedback", beats: 6, weight: 1, calm: true,
+        run(m, t) {
+          const hold = sm(w(t, 0, .2)) * (1 - sm(w(t, .74, .92)));
+          m.tempo  = 1 - .42 * hold;
+          m.drive  = 1 - .5 * hold + 1.2 * pulse(t, .84, 1);
+          m.ang    = -12 * hold;      // leans back
+          m.dip    = -7 * hold;
+          m.guitar = -44 * hold;      // neck up at the sun
+          m.sun    = hold;            // and the backdrop answers
+          m.fret   = 1 - hold;        // hand parks; he is not changing chords
+          m.puff   = 1 + 2 * hold;
+        },
+      },
     ];
 
     /* Picked on a beat boundary so the move lands with the music, weighted so

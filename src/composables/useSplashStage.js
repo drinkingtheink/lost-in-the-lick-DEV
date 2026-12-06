@@ -72,10 +72,22 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
        A twirl is a different thing -- the instrument turning about itself --
        so it gets its own pivot here rather than borrowing the strap's. */
     const GC = { x: 330, y: 520 };
-    /* Where the strumming hand pivots. Parked at (130,548), inside the guitar
-       body, so the radius is about 134 -- an arc that sweeps his torso and
-       the guitar and grazes the underside of the shades at the top. */
-    const SHOULDER = { x: 210, y: 440 };
+    /* Where the strumming hand pivots. The hand parks at (130,548) inside the
+       guitar body, so this point sets the radius: 247 here.
+
+       Chosen by scanning the traced hand's 84x101 box right round the arc and
+       measuring the worst overlap with the shades at (118,264)-(417,330). At
+       y=440, where this started, the overlap was 66 units -- the hand sat
+       squarely on his left lens at the top of the swing. Moving the pivot UP
+       makes the circle bigger and carries the top of it over his head
+       instead. y=314 is the last value that still keeps the whole arc inside
+       the viewBox: overlap 16, which is a graze of the lens corner, against
+       72 frames out of view at y=310.
+
+       Testing the centre alone is not enough and was my first mistake here:
+       at y=440 the hand's CENTRE peaks at 306, just clear of the shades, but
+       the hand is 101 tall so it spans 256-356 and goes straight through. */
+    const SHOULDER = { x: 210, y: 314 };
     const NECK_DIR = { x: 0.986, y: -0.170 };        // unit vector up the neck
     const FRETS = [0, -34, -12, -50, -24, 6, -40, -8]; // hand positions along the neck (px)
 

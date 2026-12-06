@@ -66,6 +66,11 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
     let puffClock = 0;
     const REST_LEN = 46;
     const STRAP = { x: 300, y: 500 };                // guitar swings around here
+    /* The guitar's own centre, measured off its bbox (x 7..654, y 396..644).
+       mod.guitar lifts the NECK about the strap, which is what a player does.
+       A twirl is a different thing -- the instrument turning about itself --
+       so it gets its own pivot here rather than borrowing the strap's. */
+    const GC = { x: 330, y: 520 };
     const NECK_DIR = { x: 0.986, y: -0.170 };        // unit vector up the neck
     const FRETS = [0, -34, -12, -50, -24, 6, -40, -8]; // hand positions along the neck (px)
 
@@ -133,7 +138,12 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
       ankL: 0, ankR: 0,        // ankle lift, px
       strideL: 0, strideR: 0,  // ankle reach, px
       sun: 0,          // extra backdrop swell, 0..1
-      hand: 1,         // 0 takes the fretting hand off the neck
+      twirl: 0,        // deg about the guitar's OWN centre (see GC)
+      twirlS: 1,       // scale about the same point
+      twirlY: 0,       // and how far he holds it out from the body
+      fret: 1,         // 0 parks the fretting hand at the nut
+      hands: 1,        // opacity of the fretting hand; 0 means he has let go
+      footL: 1, footR: 1,  // multipliers on the existing per-beat taps
     };
     const mod = { ...MOD0 };
 
@@ -152,7 +162,7 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
         name: "drag", beats: 8, weight: 3, calm: true,
         run(m, t) {
           m.drive = 1 - 0.9 * sm(w(t, 0, .12)) + 0.9 * sm(w(t, .82, 1));
-          m.hand  = 1 - 1.0 * sm(w(t, 0, .12)) + 1.0 * sm(w(t, .82, 1));
+          m.fret  = 1 - 1.0 * sm(w(t, 0, .12)) + 1.0 * sm(w(t, .82, 1));
           m.cig   = 32 * sm(w(t, .08, .3)) * (1 - sm(w(t, .52, .64)));  // up to the lip
           m.ember = pulse(t, .26, .56);                                 // and it catches
           m.puff  = t < .56 ? 0.12 : (t < .9 ? 8 : 1);                  // holds it, then exhales
@@ -183,6 +193,52 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
           m.ang   = 5 * pulse(t, .3, .58) - 9 * pulse(t, .6, .74);
           m.dip   = 18 * pulse(t, .6, .73);         // the nod itself
           m.drive = 1 - .4 * down * (1 - snap) + 1.1 * pulse(t, .6, .8);
+        },
+      },
+      {
+        /* One full turn on the strap, which is where a guitar actually spins.
+           It rides on top of the strap spring rather than replacing it, so the
+           instrument still hangs and settles through the turn.
+
+           -360deg and 0deg are the same pose, so the ramp can run to the end
+           and the move can simply stop -- no unwind, no snap.
+
+           HANDS OFF. The fretting hand fades out before the turn starts and
+           back in after it finishes: you cannot hold a guitar that is going
+           round, and leaving the chord changes running through a spin looks
+           frantic rather than loose. It fades rather than popping, over about
+           a sixth of a beat.
+
+           He keeps time on one foot while it goes. The right plants and the
+           left taps harder -- reusing the per-beat tap that is already in the
+           loop rather than inventing a second one, so it stays locked to the
+           music for free. */
+        name: "spin", beats: 4, weight: 2,
+        run(m, t) {
+          const off = sm(w(t, .05, .14)) * (1 - sm(w(t, .78, .9)));   // 1 while it turns
+          m.twirl  = -360 * sm(w(t, .12, .74));
+          /* HELD OUT while it goes round. The guitar is 647 units wide in an
+             814-wide scene, so a full turn at full size drags the headstock
+             straight across his sunglasses: checked at -130deg, which is the
+             worst angle, and it parked the white headstock on the lenses. It
+             reads as a mistake rather than as a spin.
+
+             Repivoting alone cannot fix it -- the guitar's centre is only 36
+             units from the strap, so the sweep radius barely changes. He has
+             to hold it AWAY from himself, which is what you do with a guitar
+             you are spinning. Down 55 and in to 0.74 drops the whole arc to
+             chest height and below; at -130deg the lenses are now clear.
+
+             Measure this by eye, not by getBoundingClientRect: that returns
+             the axis-aligned box of a rotating object, which at 45deg is far
+             bigger than the guitar and reports overlaps that are not there. */
+          m.twirlY = 55 * off;
+          m.twirlS = 1 - 0.26 * off;
+          m.drive  = 1 + 0.55 * pulse(t, .1, .85);
+          m.hands  = 1 - off;
+          m.fret   = 1 - off;
+          m.footR  = 1 - off;            // plants
+          m.footL  = 1 + 1.7 * off;      // keeps time
         },
       },
     ];
@@ -401,20 +457,27 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
       }
       // undo the tongue's squash/skew so the guitar stays rigid, then swing it
       const unSquash = `translate(${PIVOT.x}px, ${PIVOT.y}px) scale(${1 / sx}, ${1 / sy}) skewX(${-jelly.k}deg) translate(${-PIVOT.x}px, ${-PIVOT.y}px) `;
-      guitar.style.transform = unSquash + `translate(${STRAP.x}px, ${STRAP.y + spring.y}px) rotate(${(spring.a + mod.guitar).toFixed(2)}deg) translate(${-STRAP.x}px, ${-STRAP.y}px)`;
+      /* Two rotations, innermost first: the instrument turns about its own
+         centre, and THEN the whole thing hangs and swings from the strap. */
+      const twirlT = mod.twirl
+        ? ` translate(0px, ${mod.twirlY.toFixed(2)}px) translate(${GC.x}px, ${GC.y}px) rotate(${mod.twirl.toFixed(2)}deg) scale(${mod.twirlS.toFixed(4)}) translate(${-GC.x}px, ${-GC.y}px)`
+        : "";
+      guitar.style.transform = unSquash + `translate(${STRAP.x}px, ${STRAP.y + spring.y}px) rotate(${(spring.a + mod.guitar).toFixed(2)}deg) translate(${-STRAP.x}px, ${-STRAP.y}px)` + twirlT;
 
       // Fretting hand slides between chord shapes every two beats
       const seg = b / 2, k = Math.floor(seg), f = seg - k;
       const from = FRETS[((k - 1) % FRETS.length + FRETS.length) % FRETS.length], to = FRETS[k % FRETS.length];
       const m = Math.min(1, f / 0.45), sm = m * m * (3 - 2 * m);
-      const along = (from + (to - from) * sm) * mod.hand;
-      const press = 1.5 * hit * mod.hand;
+      const along = (from + (to - from) * sm) * mod.fret;
+      const press = 1.5 * hit * mod.fret;
+      hand.style.opacity = mod.hands === 1 ? "" : mod.hands.toFixed(3);
       hand.style.transform = `translate(${(NECK_DIR.x * along - NECK_DIR.y * press).toFixed(2)}px, ${(NECK_DIR.y * along + NECK_DIR.x * press).toFixed(2)}px)`;
 
       // Feet: left taps every beat, right stomps on the off-beat of every other beat
-      const liftL = 9 * I * Math.pow(Math.sin(Math.PI * p), 2);
+      const tap = Math.pow(Math.sin(Math.PI * p), 2);
+      const liftL = 9 * I * tap * mod.footL;
       const odd = Math.floor(b) % 2 === 1;
-      const liftR = odd ? 6 * I * Math.pow(Math.sin(Math.PI * p), 2) : 0;
+      const liftR = (odd ? 6 * I * tap : 0) * mod.footR;
       // The move's ankle offsets go on in front, so they reach leg() through
       // mL/mR below and the knees bow out of the existing slack term.
       const lT = `translate(${mod.strideL.toFixed(2)}px, ${mod.ankL.toFixed(2)}px) translate(${HEEL_L.x}px, ${HEEL_L.y}px) rotate(${liftL}deg) translate(${-HEEL_L.x}px, ${-HEEL_L.y}px)`;

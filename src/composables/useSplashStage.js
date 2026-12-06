@@ -247,7 +247,8 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
         },
       },
       {
-        /* Four hops, one every two beats.
+        /* Two hops, one every two beats. Four was too many -- it stopped
+           reading as an accent and turned into a mode he was stuck in.
 
            NOTHING HERE DRAWS A KNEE. leg() bows its curve by how far UNDER
            REST_LEN the hip-to-ankle distance falls, so lifting the ankles
@@ -258,9 +259,9 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
            zero at both ends of each hop. That matters: squash was a flat 0.14
            whenever he was not airborne in the first cut, which meant he
            snapped into a crouch on frame one and stayed bent between hops. */
-        name: "pogo", beats: 8, weight: 2,
+        name: "pogo", beats: 4, weight: 2,
         run(m, t) {
-          const cyc = t * 4, c = cyc - Math.floor(cyc);
+          const cyc = t * 2, c = cyc - Math.floor(cyc);   // 2 hops across 4 beats
           const crouch = pulse(c, 0, .18);
           const air    = c > .16 && c < .64 ? Math.sin(Math.PI * (c - .16) / .48) : 0;
           const land   = pulse(c, .62, .80);

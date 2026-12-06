@@ -280,6 +280,36 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
           m.guitar = -15 * air + 10 * land;
         },
       },
+      {
+        /* Chuck Berry. Out and back, kicking the leading leg on every beat.
+
+           The kick is an ankle offset and nothing more: ankles are free points
+           fed to leg(), so pushing one out sideways and up gives both the
+           extended leading leg and the bent standing one, out of the same
+           slack term the pogo uses for its tuck.
+
+           Everything here returns to zero at both ends by construction --
+           shift is a half sine over the whole move, the hop is a sine within
+           each beat, and the lean is a full sine. No steps: the first cut
+           flipped lean and guitar between fixed values at the halfway mark
+           and popped. The lean tracks VELOCITY rather than position, which is
+           why it peaks mid-leg and is level at the far point, where he has
+           stopped to turn around. */
+        name: "duck", beats: 6, weight: 2,
+        run(m, t) {
+          const beat = t * 6, f = beat - Math.floor(beat);
+          const hop = Math.sin(Math.PI * f);        // one per beat
+          const out = t < .5;
+          m.shift = -120 * Math.sin(Math.PI * t);   // out, and back
+          m.lift  = -18 * hop;
+          if (out) { m.strideL = -52 * hop; m.ankL = -24 * hop; }
+          else     { m.strideR =  52 * hop; m.ankR = -24 * hop; }
+          m.ang    = -7 * Math.sin(2 * Math.PI * t);
+          m.guitar =  9 * Math.sin(2 * Math.PI * t);   // trails the lean
+          m.air    = hop * .35;
+          m.drive  = 1.25;
+        },
+      },
     ];
 
     /* Picked on a beat boundary so the move lands with the music, weighted so
@@ -632,6 +662,9 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
 
       // Shadow squashes with the bounce, and draws in under him when he is
       // off the ground. Without this a hop reads as the whole scene sliding up.
+      // ...and it has to go WITH him when he travels: the shadow is a sibling
+      // of #rig, so without this he walks out from under his own shadow.
+      shadow.setAttribute("cx", (335 + mod.shift).toFixed(1));
       shadow.setAttribute("rx", ((250 + 9 * I * hit) * (1 - 0.34 * mod.air)).toFixed(1));
       shadow.setAttribute("opacity", ((0.2 + 0.06 * hit) * (1 - 0.55 * mod.air)).toFixed(3));
 

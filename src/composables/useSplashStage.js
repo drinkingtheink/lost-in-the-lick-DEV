@@ -266,6 +266,13 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
           m.air    = air;                     // the shadow draws in
           m.footL  = m.footR = 1 - air;       // no toe-tapping in mid-air
           m.drive  = 1.15 + .35 * air;
+          /* Neck up off the ground, down on the landing. This is the player
+             lifting it, not strap physics -- inertia would drag the neck the
+             other way -- but it is what people actually do when they jump,
+             and it gives the hop a shape instead of the guitar riding along
+             as dead weight. mod.guitar pivots at the STRAP, and negative is
+             up: the neck runs right, so counter-clockwise raises it. */
+          m.guitar = -15 * air + 10 * land;
         },
       },
     ];

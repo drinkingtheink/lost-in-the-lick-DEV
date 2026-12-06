@@ -15,21 +15,19 @@ import { ref, watch } from 'vue'
  */
 
 export const GUITARS = [
-  { id: 'glp', name: 'GLP' },
+  { id: 'sg', name: 'SG' },
   { id: 'v', name: 'Flying V' },
+  { id: 'glp', name: 'GLP' },
+  { id: 'fb', name: 'Firebird' },
 ]
 
 const KEY = 'litl:guitar'
-const DEFAULT = 'glp'
+const DEFAULT = 'sg'
 
 /* localStorage throws outright in some privacy modes rather than returning
    null, and an unreadable preference must not take the splash down with it.
    An unknown id -- a stale value from a build that offered a guitar this one
-   does not -- falls back rather than leaving him empty-handed. This is not
-   hypothetical: the first guitar shipped as 'sg' before it was correctly
-   identified as a GLP, so anyone who chose it early has a dead id saved.
-   They land on the default, which is the same instrument, so the rename
-   costs them nothing. */
+   does not -- falls back rather than leaving him empty-handed. */
 function load() {
   try {
     const saved = localStorage.getItem(KEY)

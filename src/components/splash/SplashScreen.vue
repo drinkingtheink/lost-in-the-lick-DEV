@@ -11,6 +11,7 @@ import TheLogo from '../TheLogo.vue'
 import RockerScene from './RockerScene.vue'
 import { useSplashStage } from '../../composables/useSplashStage.js'
 import { useDeadline } from '../../composables/useDeadline.js'
+import { GUITARS, guitar, setGuitar } from '../../composables/useGuitar.js'
 
 const emit = defineEmits(['enter-app', 'leave-app'])
 
@@ -51,6 +52,21 @@ defineExpose({ encore: stage.encore, replay: stage.replay })
     <div class="cta">
       <button class="enter" id="enter" type="button">Enter</button>
       <p class="tip">Tap the rocker to make him shred</p>
+
+      <!-- Below Enter, not above it: this is a thing to fiddle with once you
+           have noticed him, never the first decision on the page. -->
+      <fieldset class="rack">
+        <legend>His guitar</legend>
+        <button
+          v-for="g in GUITARS"
+          :key="g.id"
+          type="button"
+          class="pick"
+          :class="{ on: guitar === g.id }"
+          :aria-pressed="guitar === g.id"
+          @click="setGuitar(g.id)"
+        >{{ g.name }}</button>
+      </fieldset>
     </div>
 
     <!-- lifted out of the page and shown over the round, so he can drop back in -->
@@ -108,6 +124,28 @@ defineExpose({ encore: stage.encore, replay: stage.replay })
 .enter:active { transform: translate(4px, 4px); box-shadow: 1px 1px 0 var(--hot); }
 .enter:focus-visible { outline: 3px solid var(--hot); outline-offset: 5px; }
 .tip { font-family: Helvetica, Arial, sans-serif; font-size: 13px; opacity: .6; margin: 0; }
+
+/* THE RACK. Real buttons with aria-pressed rather than a select or radios:
+   the choice takes effect the instant you press it and you are looking at the
+   result, so there is nothing to confirm and no state to read back. */
+.rack { display: flex; align-items: center; gap: 6px; margin: 0; padding: 0; border: 0; }
+.rack legend { float: left; margin: 0 8px 0 0; padding: 0;
+  font-family: Helvetica, Arial, sans-serif; font-size: 11px; letter-spacing: .14em;
+  text-transform: uppercase; opacity: .55; line-height: 26px; }
+.pick {
+  font-family: Helvetica, Arial, sans-serif; font-size: 12px; font-weight: 700;
+  letter-spacing: .08em; text-transform: uppercase;
+  color: var(--ink); background: transparent;
+  border: 2px solid var(--ink); border-radius: 999px;
+  padding: 5px 13px; min-height: 28px; cursor: pointer;
+  transition: background .12s, color .12s, box-shadow .08s, transform .08s;
+}
+.pick:hover { background: rgba(12, 12, 12, .08); }
+/* The chosen one is filled, not merely tinted. A selected state carried by a
+   border colour alone disappears at this size and in greyscale. */
+.pick.on { background: var(--ink); color: var(--paper); box-shadow: 2px 2px 0 var(--hot); }
+.pick:active { transform: translate(1px, 1px); box-shadow: none; }
+.pick:focus-visible { outline: 3px solid var(--hot); outline-offset: 3px; }
 
 /* encore: the stage is re-parented in here and floated over the round */
 .encore {

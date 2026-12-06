@@ -67,7 +67,7 @@ defineExpose({ root })
                applies this group's transform to CIG_TIP to find where smoke
                spawns, so moving it would detach the smoke from the cigarette. -->
           <circle class="ember-glow" cx="3" cy="392" r="34" fill="url(#ember)"/>
-          <g stroke="#0c0c0c" stroke-width="5.5" stroke-linejoin="round">
+          <g stroke="#0c0c0c" stroke-width="8" stroke-linejoin="round">
             <path fill="#c89243" d="M112.4 378.1 L151.4 376 L152.2 392 L113.2 394.1 Z"/>
             <path fill="#fffdf7" d="M18.6 383.1 L112.4 378.1 L113.2 394.1 L19.4 399.1 Z"/>
           </g>
@@ -75,7 +75,7 @@ defineExpose({ root })
                outline there reads as a painted end rather than something
                burning. Only its long edges are drawn. -->
           <path fill="#ff4f2e" d="M2.6 384 L18.6 383.1 L19.4 399.1 L3.4 400 Z"/>
-          <g stroke="#0c0c0c" stroke-width="5.5" stroke-linecap="butt" fill="none">
+          <g stroke="#0c0c0c" stroke-width="8" stroke-linecap="butt" fill="none">
             <path d="M2.6 384 L18.6 383.1"/>
             <path d="M3.4 400 L19.4 399.1"/>
           </g>

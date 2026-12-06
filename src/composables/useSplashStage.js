@@ -31,7 +31,6 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
     const drop1 = $("drop1"), drop2 = $("drop2"), cig = $("cig");
     const smokeInk = $("smokeInk"), smokeFill = $("smokeFill");
     const sheen = $("sheen"), shadow = $("shadow"), sunDisc = $("sunDisc");
-    const strum = $("strum");
     const emberGlow = root.querySelector(".ember-glow"), emberCore = root.querySelector(".ember-core");
     const rays = $("rays");
     const sunGroup = $("sun"), smokeGroup = $("smoke");
@@ -69,22 +68,6 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
        A twirl is a different thing -- the instrument turning about itself --
        so it gets its own pivot here rather than borrowing the strap's. */
     const GC = { x: 330, y: 520 };
-    /* Where the strumming hand pivots. The hand parks at (130,548) inside the
-       guitar body, so this point sets the radius: 247 here.
-
-       Chosen by scanning the traced hand's 84x101 box right round the arc and
-       measuring the worst overlap with the shades at (118,264)-(417,330). At
-       y=440, where this started, the overlap was 66 units -- the hand sat
-       squarely on his left lens at the top of the swing. Moving the pivot UP
-       makes the circle bigger and carries the top of it over his head
-       instead. y=314 is the last value that still keeps the whole arc inside
-       the viewBox: overlap 16, which is a graze of the lens corner, against
-       72 frames out of view at y=310.
-
-       Testing the centre alone is not enough and was my first mistake here:
-       at y=440 the hand's CENTRE peaks at 306, just clear of the shades, but
-       the hand is 101 tall so it spans 256-356 and goes straight through. */
-    const SHOULDER = { x: 210, y: 314 };
     const NECK_DIR = { x: 0.986, y: -0.170 };        // unit vector up the neck
     const FRETS = [0, -34, -12, -50, -24, 6, -40, -8]; // hand positions along the neck (px)
 
@@ -169,7 +152,6 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
       strideL: 0, strideR: 0,  // ankle reach, px
       sun: 0,          // extra backdrop swell, 0..1
       air: 0,          // 0..1 off the ground; the shadow reads this
-      windmill: 0,     // deg of the strumming hand about SHOULDER
       twirl: 0,        // deg about the guitar's OWN centre (see GC)
       twirlS: 1,       // scale about the same point
       twirlY: 0,       // and how far he holds it out from the body
@@ -367,20 +349,6 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
           m.puff   = 1 + 2 * hold;
         },
       },
-      {
-        /* The windmill. One full turn of the strumming hand about the
-           shoulder, fretting hand staying put on the neck -- which is what
-           actually happens: you windmill with the hand that is not fretting.
-
-           -360 and 0 are the same pose, so it can run to the end and stop. */
-        name: "windmill", beats: 4, weight: 2,
-        run(m, t) {
-          m.windmill = -360 * sm(w(t, .08, .78));
-          m.drive    = 1 + 0.7 * pulse(t, .05, .92);
-          m.ang      = -5 * pulse(t, .1, .8);
-          m.guitar   = -7 * pulse(t, .1, .8);
-        },
-      },
     ];
 
     /* Picked on a beat boundary so the move lands with the music, weighted so
@@ -506,9 +474,11 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
           retLanded = true; boost = 1.9;
           /* The encore is the payoff for locking in a round, and it used to
              be the idle loop at higher intensity -- the same thing, faster.
-             He lands into a windmill instead. */
-          const wm = MOVES.find(m => m.name === "windmill");
-          if (wm) { active = wm; moveStart = beats; nextMoveBeat = Infinity; }
+             He lands into the guitar spin instead. (It was the windmill until
+             that move was dropped; the spin is the other whole-body gesture
+             and it needs no second hand.) */
+          const big = MOVES.find(m => m.name === "spin");
+          if (big) { active = big; moveStart = beats; nextMoveBeat = Infinity; }
         }
         const st = clamp(a / 0.55, 0, 1);
         const live = retLanded && st < 1;
@@ -618,13 +588,6 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
       const m = Math.min(1, f / 0.45), sm = m * m * (3 - 2 * m);
       const along = (from + (to - from) * sm) * mod.fret;
       const press = 1.5 * hit * mod.fret;
-      // The strumming hand rides a circle about the shoulder. Rotating the
-      // group turns the hand with the arc as well as moving it, which is what
-      // a hand on the end of an arm does.
-      strum.style.transform = mod.windmill
-        ? `translate(${SHOULDER.x}px, ${SHOULDER.y}px) rotate(${mod.windmill.toFixed(2)}deg) translate(${-SHOULDER.x}px, ${-SHOULDER.y}px)`
-        : "";
-
       hand.style.opacity = mod.hands === 1 ? "" : mod.hands.toFixed(3);
       hand.style.transform = `translate(${(NECK_DIR.x * along - NECK_DIR.y * press).toFixed(2)}px, ${(NECK_DIR.y * along + NECK_DIR.x * press).toFixed(2)}px)`;
 

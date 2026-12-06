@@ -138,6 +138,7 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
       ankL: 0, ankR: 0,        // ankle lift, px
       strideL: 0, strideR: 0,  // ankle reach, px
       sun: 0,          // extra backdrop swell, 0..1
+      air: 0,          // 0..1 off the ground; the shadow reads this
       twirl: 0,        // deg about the guitar's OWN centre (see GC)
       twirlS: 1,       // scale about the same point
       twirlY: 0,       // and how far he holds it out from the body
@@ -239,6 +240,32 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
           m.fret   = 1 - off;
           m.footR  = 1 - off;            // plants
           m.footL  = 1 + 1.7 * off;      // keeps time
+        },
+      },
+      {
+        /* Four hops, one every two beats.
+
+           NOTHING HERE DRAWS A KNEE. leg() bows its curve by how far UNDER
+           REST_LEN the hip-to-ankle distance falls, so lifting the ankles
+           while the whole rig is in the air IS the tuck -- the knees come out
+           of geometry that was already there for the squash.
+
+           The cycle is crouch, leave, land, recover, and it returns to exactly
+           zero at both ends of each hop. That matters: squash was a flat 0.14
+           whenever he was not airborne in the first cut, which meant he
+           snapped into a crouch on frame one and stayed bent between hops. */
+        name: "pogo", beats: 8, weight: 2,
+        run(m, t) {
+          const cyc = t * 4, c = cyc - Math.floor(cyc);
+          const crouch = pulse(c, 0, .18);
+          const air    = c > .16 && c < .64 ? Math.sin(Math.PI * (c - .16) / .48) : 0;
+          const land   = pulse(c, .62, .80);
+          m.lift   = -70 * Math.pow(air, .7);
+          m.squash = .12 * crouch + .16 * land;
+          m.ankL   = m.ankR = -30 * air;      // tuck
+          m.air    = air;                     // the shadow draws in
+          m.footL  = m.footR = 1 - air;       // no toe-tapping in mid-air
+          m.drive  = 1.15 + .35 * air;
         },
       },
     ];
@@ -587,9 +614,10 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
         l.setAttribute("y2", (360 + Math.sin(a) * r1).toFixed(1));
       });
 
-      // Shadow squashes with the bounce
-      shadow.setAttribute("rx", (250 + 9 * I * hit).toFixed(1));
-      shadow.setAttribute("opacity", (0.2 + 0.06 * hit).toFixed(3));
+      // Shadow squashes with the bounce, and draws in under him when he is
+      // off the ground. Without this a hop reads as the whole scene sliding up.
+      shadow.setAttribute("rx", ((250 + 9 * I * hit) * (1 - 0.34 * mod.air)).toFixed(1));
+      shadow.setAttribute("opacity", ((0.2 + 0.06 * hit) * (1 - 0.55 * mod.air)).toFixed(3));
 
 
       rafId = requestAnimationFrame(frame);

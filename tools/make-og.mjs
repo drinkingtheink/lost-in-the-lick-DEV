@@ -52,6 +52,17 @@ for (let i = 0; i < 16; i++) {
 rig = rig.replace('<g id="rays" stroke="#0c0c0c" stroke-width="9" stroke-linecap="round"></g>',
                   `<g id="rays" stroke="#0c0c0c" stroke-width="9" stroke-linecap="round">${rays}</g>`)
 
+// ---- which guitar he is holding -------------------------------------------
+// Read from useGuitar.js so this cannot disagree with the app's default. The
+// bodies are #bodySG / #bodyGLP / #bodyV / #bodyFB, keyed by the ids there.
+const guitars = read('src/composables/useGuitar.js')
+const ids = [...guitars.matchAll(/id:\s*'([a-z]+)'/g)].map(m => m[1])
+const fallback = guitars.match(/const DEFAULT = '([a-z]+)'/)[1]
+if (!ids.includes(fallback)) throw new Error(`useGuitar DEFAULT '${fallback}' is not in GUITARS`)
+const bodyId = id => '#body' + (id === 'glp' ? 'GLP' : id === 'fb' ? 'FB' : id.toUpperCase())
+const GUITAR_CSS = ids.map(bodyId).join(',') + '{display:none}'
+  + bodyId(fallback) + '{display:inline}'
+
 // ---- the wordmark ----------------------------------------------------------
 const paths = read('src/data/logoPaths.js')
 const defs = ['lg1', 'lg2', 'lg3']
@@ -70,9 +81,19 @@ const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>
   .ember-glow{opacity:.88}.ember-core{opacity:.95}
   #shadesBack{display:none}
   /* Parked sweat. The engine flicks these off on the chord strike; sitting
-     still they are two blue blobs floating beside his head, which reads as
-     debris. Hidden for the same reason LickRocker hides them. */
-  #drop1,#drop2{display:none}
+     still they are blue blobs floating beside his head, which reads as
+     debris. Hidden for the same reason LickRocker hides them.
+
+     Matched by PREFIX, not listed: this said #drop1,#drop2 and a third drop
+     was added, so the list was silently one short. A rule that has to be
+     extended by hand every time the art grows will eventually not be. */
+  [id^="drop"]{display:none}
+  /* ONE GUITAR. The rig now carries four bodies and shows one, but the rule
+     that picks it lives in RockerScene's SCOPED STYLES and this script lifts
+     only the markup -- so without this every body draws, stacked. Default
+     comes from useGuitar.js rather than being named here, so the preview
+     shows whatever a first-time visitor sees. */
+  ${GUITAR_CSS}
 </style></head><body><div class="card">
   <svg class="art" viewBox="-80 -60 814 860">${rig}</svg>
   <svg class="mark" viewBox="0 0 611 309" overflow="visible">

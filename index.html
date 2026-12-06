@@ -32,8 +32,13 @@
 
      og:url and og:image MUST be absolute. Facebook, X, Slack and LinkedIn all
      refuse a relative path and silently show no image -- another failure that
-     looks like success. There is no deploy host yet, so both carry the
-     placeholder below: change SITE_ORIGIN in both lines when there is one. -->
+     looks like success.
+
+     SITE_ORIGIN below is a BUILD-TIME placeholder, not something to edit. The
+     litl-social-origin plugin in vite.config.js substitutes it from Netlify's
+     own URL / DEPLOY_PRIME_URL, so the tags follow the host instead of being
+     typed in and going stale on the next domain change. A local build leaves
+     it alone and says so. -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Lost in the Lick">
 <meta property="og:title" content="Lost in the Lick">

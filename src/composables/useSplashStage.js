@@ -63,11 +63,16 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
     const puffs = [];
     let puffClock = 0;
     const STRAP = { x: 300, y: 500 };                // guitar swings around here
-    /* The guitar's own centre, measured off its bbox (x 7..654, y 396..644).
+    /* The guitar's own centre, measured off its bbox. RE-MEASURED when the
+       Les Paul became a Flying V: x -19.4..657.5, y 350.3..727.6, against the
+       old 7..654 x 396..644. The V hangs 84 units lower, nearly all of it
+       downward, so this moved 11 left and 19 down -- and the spin turns about
+       this point, so a stale value would have wobbled it about something that
+       was no longer the middle of the instrument.
        mod.guitar lifts the NECK about the strap, which is what a player does.
        A twirl is a different thing -- the instrument turning about itself --
        so it gets its own pivot here rather than borrowing the strap's. */
-    const GC = { x: 330, y: 520 };
+    const GC = { x: 319, y: 539 };
     const NECK_DIR = { x: 0.986, y: -0.170 };        // unit vector up the neck
     const FRETS = [0, -34, -12, -50, -24, 6, -40, -8]; // hand positions along the neck (px)
 
@@ -231,23 +236,32 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
         run(m, t) {
           const off = sm(w(t, .05, .14)) * (1 - sm(w(t, .78, .9)));   // 1 while it turns
           m.twirl  = -360 * sm(w(t, .12, .74));
-          /* HELD OUT while it goes round. The guitar is 647 units wide in an
-             814-wide scene, so a full turn at full size drags the headstock
-             straight across his sunglasses: checked at -130deg, which is the
-             worst angle, and it parked the white headstock on the lenses. It
-             reads as a mistake rather than as a spin.
+          /* HELD OUT while it goes round. The guitar is most of the width of
+             the scene, so a full turn at full size drags the headstock
+             straight across his sunglasses -- checked at -130deg with the old
+             body and it parked squarely on the lenses, reading as a mistake
+             rather than a spin. Repivoting cannot fix it: the centre is only
+             a few tens of units from the strap, so the radius barely moves.
+             He has to hold it AWAY from himself, which is what you do with a
+             guitar you are spinning.
 
-             Repivoting alone cannot fix it -- the guitar's centre is only 36
-             units from the strap, so the sweep radius barely changes. He has
-             to hold it AWAY from himself, which is what you do with a guitar
-             you are spinning. Down 55 and in to 0.74 drops the whole arc to
-             chest height and below; at -130deg the lenses are now clear.
+             RETUNED FOR THE FLYING V, which sweeps a true outline radius of
+             386 about GC against the old body's 347. Treating the sweep as a
+             disc of radius 386*twirlS centred at GC.y+twirlY, it clears the
+             lenses when that radius is under (GC.y + twirlY - 330). At the
+             old 0.74/55 the V missed by 69 units and would have gone straight
+             back through his face. 0.62/54 keeps the same low reach the old
+             one had (832) while clearing the lenses by 23 -- more margin than
+             the Les Paul ever had, which was 7.
 
-             Measure this by eye, not by getBoundingClientRect: that returns
-             the axis-aligned box of a rotating object, which at 45deg is far
-             bigger than the guitar and reports overlaps that are not there. */
-          m.twirlY = 55 * off;
-          m.twirlS = 1 - 0.26 * off;
+             Measure the outline, not getBBox and not getBoundingClientRect.
+             The first returns a box whose corners are air for a V; the second
+             returns the axis-aligned box of a ROTATING object, which at 45deg
+             is far bigger than the guitar and reports overlaps that are not
+             there. Sampling getPointAtLength around the real paths is what
+             gives the radius the spin actually sweeps. */
+          m.twirlY = 54 * off;
+          m.twirlS = 1 - 0.38 * off;
           m.drive  = 1 + 0.55 * pulse(t, .1, .85);
           m.hands  = 1 - off;
           m.fret   = 1 - off;

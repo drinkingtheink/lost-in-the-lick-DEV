@@ -30,6 +30,7 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
     const drop1 = $("drop1"), drop2 = $("drop2"), cig = $("cig");
     const smokeInk = $("smokeInk"), smokeFill = $("smokeFill");
     const sheen = $("sheen"), shadow = $("shadow"), sunDisc = $("sunDisc");
+    const strum = $("strum");
     const emberGlow = root.querySelector(".ember-glow"), emberCore = root.querySelector(".ember-core");
     const rays = $("rays");
     const sunGroup = $("sun"), smokeGroup = $("smoke");
@@ -71,6 +72,10 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
        A twirl is a different thing -- the instrument turning about itself --
        so it gets its own pivot here rather than borrowing the strap's. */
     const GC = { x: 330, y: 520 };
+    /* Where the strumming hand pivots. Parked at (130,548), inside the guitar
+       body, so the radius is about 134 -- an arc that sweeps his torso and
+       the guitar and grazes the underside of the shades at the top. */
+    const SHOULDER = { x: 210, y: 440 };
     const NECK_DIR = { x: 0.986, y: -0.170 };        // unit vector up the neck
     const FRETS = [0, -34, -12, -50, -24, 6, -40, -8]; // hand positions along the neck (px)
 
@@ -143,6 +148,7 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
       strideL: 0, strideR: 0,  // ankle reach, px
       sun: 0,          // extra backdrop swell, 0..1
       air: 0,          // 0..1 off the ground; the shadow reads this
+      windmill: 0,     // deg of the strumming hand about SHOULDER
       twirl: 0,        // deg about the guitar's OWN centre (see GC)
       twirlS: 1,       // scale about the same point
       twirlY: 0,       // and how far he holds it out from the body
@@ -338,6 +344,20 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
           m.sun    = hold;            // and the backdrop answers
           m.fret   = 1 - hold;        // hand parks; he is not changing chords
           m.puff   = 1 + 2 * hold;
+        },
+      },
+      {
+        /* The windmill. One full turn of the strumming hand about the
+           shoulder, fretting hand staying put on the neck -- which is what
+           actually happens: you windmill with the hand that is not fretting.
+
+           -360 and 0 are the same pose, so it can run to the end and stop. */
+        name: "windmill", beats: 4, weight: 2,
+        run(m, t) {
+          m.windmill = -360 * sm(w(t, .08, .78));
+          m.drive    = 1 + 0.7 * pulse(t, .05, .92);
+          m.ang      = -5 * pulse(t, .1, .8);
+          m.guitar   = -7 * pulse(t, .1, .8);
         },
       },
     ];
@@ -573,6 +593,13 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
       const m = Math.min(1, f / 0.45), sm = m * m * (3 - 2 * m);
       const along = (from + (to - from) * sm) * mod.fret;
       const press = 1.5 * hit * mod.fret;
+      // The strumming hand rides a circle about the shoulder. Rotating the
+      // group turns the hand with the arc as well as moving it, which is what
+      // a hand on the end of an arm does.
+      strum.style.transform = mod.windmill
+        ? `translate(${SHOULDER.x}px, ${SHOULDER.y}px) rotate(${mod.windmill.toFixed(2)}deg) translate(${-SHOULDER.x}px, ${-SHOULDER.y}px)`
+        : "";
+
       hand.style.opacity = mod.hands === 1 ? "" : mod.hands.toFixed(3);
       hand.style.transform = `translate(${(NECK_DIR.x * along - NECK_DIR.y * press).toFixed(2)}px, ${(NECK_DIR.y * along + NECK_DIR.x * press).toFixed(2)}px)`;
 

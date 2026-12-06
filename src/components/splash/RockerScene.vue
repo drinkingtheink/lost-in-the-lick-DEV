@@ -62,7 +62,6 @@ defineExpose({ root })
       <ellipse id="shadow" cx="335" cy="736" rx="250" ry="20" fill="#0c0c0c" opacity=".2"/>
 
       <!-- smoke: black pass then white pass, so overlapping puffs merge into one outlined cloud -->
-      <g id="smoke"><g id="smokeInk" fill="#0c0c0c"></g><g id="smokeFill" fill="#fff"></g></g>
 
       <g id="rig">
       <!-- legs (drawn live so they stretch with the bounce) -->
@@ -251,6 +250,18 @@ defineExpose({ root })
       </g>
 
       <!-- the shades, once they're clear of his face -->
+      <!-- SMOKE PAINTS IN FRONT OF HIM, not behind. It used to sit before
+           #rig, so every puff went behind the guitar -- and a cigarette whose
+           smoke disappears behind the instrument reads as a mistake once you
+           notice it. The cigarette itself was moved above the guitars for the
+           same reason; this is the other half of that.
+
+           It stays a DIRECT CHILD OF THE ROOT and must: the engine spawns
+           each puff as a <circle> at scene coordinates, computed through the
+           rig/top/cig matrix chain. Nested inside #top it would be
+           transformed twice and the smoke would swing with his head. -->
+      <g id="smoke"><g id="smokeInk" fill="#0c0c0c"></g><g id="smokeFill" fill="#fff"></g></g>
+
       <g id="shadesFree"></g>
       <!-- power-chord shockwave -->
       <circle id="shockInk" cx="300" cy="500" r="0" fill="none" stroke="#0c0c0c" stroke-width="0"/>

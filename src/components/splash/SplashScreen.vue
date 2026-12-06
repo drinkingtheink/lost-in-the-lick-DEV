@@ -154,9 +154,20 @@ defineExpose({ encore: stage.encore, replay: stage.replay })
 .enter:focus-visible { outline: 3px solid var(--hot); outline-offset: 5px; }
 .tip { font-family: Helvetica, Arial, sans-serif; font-size: 13px; opacity: .6; margin: 0; }
 
-/* THE RACK. Real buttons with aria-pressed rather than a select or radios:
-   the choice takes effect the instant you press it and you are looking at the
-   result, so there is nothing to confirm and no state to read back. */
+/* THE RACKS, PLURAL, AND .pick IS SHARED BY BOTH. Ten buttons match it now:
+   four guitars and six moves. That is deliberate -- one button style for one
+   visual language -- but it means restyling "the guitar picker" silently
+   restyles the move buttons too, and vice versa. Anything meant for only one
+   of them needs a second class, not a tweak here.
+
+   The two racks differ in kind, which is why only one uses .on: a guitar is
+   a CHOICE and stays selected, a move is an ACTION and is over in a couple of
+   seconds. The move buttons borrow .on for 550ms purely to cover the gap
+   before the move starts on the next beat; they are never in a chosen state.
+
+   Real buttons with aria-pressed rather than a select or radios: the choice
+   takes effect the instant you press it and you are looking at the result,
+   so there is nothing to confirm and no state to read back. */
 .rack { display: flex; align-items: center; gap: 6px; margin: 0; padding: 0; border: 0;
   /* wide enough that the six moves sit on one line on a desktop, and
      wrapping rather than overflowing when they cannot */

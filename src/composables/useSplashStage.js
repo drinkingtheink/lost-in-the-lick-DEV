@@ -159,6 +159,32 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
           m.ang   = -4 * pulse(t, .2, .62);                             // head tips back
         },
       },
+      {
+        /* The shades are already modelled as a mass on a spring that lags his
+           head, so letting them slide down costs almost nothing.
+
+           Getting them back up is the interesting half. The first version had
+           him nudge them with the headstock, which cannot happen: the neck
+           runs RIGHT from the strap at (300,500) and the shades sit at
+           (265,318), up and to the left, so there is nothing to nudge with.
+           A hard nod does it instead, and that is better -- it uses the lag
+           that is already modelled rather than pretending he has a spare
+           hand. They overshoot past home on the way back, because that is
+           what a mass on a spring does. */
+        name: "shades", beats: 8, weight: 2,
+        run(m, t) {
+          const down = sm(w(t, .05, .45));          // slides over three beats
+          const snap = sm(w(t, .62, .70));          // the nod throws them back
+          /* 72 units, not the 34 this started at. Measured: 34 moved them 25px
+             on a 450px head, under 6%, and the head's own sway is already
+             5px of that -- it read as jitter rather than as a slip. 72 puts
+             the lenses around y=400, still clear of the strap at 500. */
+          m.slip  = 72 * down * (1 - snap) - 14 * pulse(t, .66, .86);
+          m.ang   = 5 * pulse(t, .3, .58) - 9 * pulse(t, .6, .74);
+          m.dip   = 18 * pulse(t, .6, .73);         // the nod itself
+          m.drive = 1 - .4 * down * (1 - snap) + 1.1 * pulse(t, .6, .8);
+        },
+      },
     ];
 
     /* Picked on a beat boundary so the move lands with the music, weighted so

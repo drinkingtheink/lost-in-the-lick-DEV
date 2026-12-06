@@ -105,7 +105,11 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
        what stops the splash looking identical every time you open it: you
        almost never catch the same point in the cycle. */
     let lastPoke = performance.now();
-    const BORED_AFTER = 18, BORED_OVER = 7;   // seconds to start, seconds to settle
+    /* 45s, not 18s. Somebody WATCHING the splash is not interacting with it,
+       so at 18s the bored state began a few seconds in and never let go --
+       it was the normal viewing state rather than the exception it is meant
+       to be. Bored is for a tab somebody walked away from. */
+    const BORED_AFTER = 45, BORED_OVER = 15;  // seconds to start, seconds to settle
     let bored = 0;
 
     /* ---- Moves ------------------------------------------------------------
@@ -283,7 +287,11 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
     let active = null, moveStart = 0, nextMoveBeat = 12;
     function pickMove() {
       const pool = MOVES.filter(mv => mv !== active);
-      const wt = mv => Math.max(.05, mv.weight * (1 + bored * (mv.calm ? 2.5 : -0.75)));
+      /* Tip toward the calm moves when bored; do not hand them the whole
+         show. At +2.5/-0.75 the sums were 10.5 against 0.5 apiece, so the
+         drag took 87% of every pick and the other moves effectively never
+         ran. +0.5/-0.2 puts it near half, which is a lean. */
+      const wt = mv => Math.max(.05, mv.weight * (1 + bored * (mv.calm ? 0.5 : -0.2)));
       let r = Math.random() * pool.reduce((a, mv) => a + wt(mv), 0);
       for (const mv of pool) { r -= wt(mv); if (r <= 0) return mv; }
       return pool[pool.length - 1];
@@ -333,7 +341,7 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
         if (!active && beats >= nextMoveBeat) { active = pickMove(); moveStart = Math.ceil(beats); }
         if (active) {
           const mt = (beats - moveStart) / active.beats;
-          if (mt >= 1) { active = null; nextMoveBeat = beats + 8 + Math.random() * 12; }
+          if (mt >= 1) { active = null; nextMoveBeat = beats + 6 + Math.random() * 10; }
           else if (mt >= 0) active.run(mod, mt);
         }
       }
@@ -767,6 +775,17 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
         moves: () => MOVES.map(m => m.name),
         state: () => ({ bored: +bored.toFixed(2), shredding: shredding(), active: active && active.name,
                         beats: +beats.toFixed(1), nextMoveBeat: +nextMoveBeat.toFixed(1) }),
+        /* Roll the real picker n times at a given boredom and report the
+           split. The weighting was badly wrong and I had no way to see it
+           without watching the splash for a minute, which is how it shipped. */
+        sample: (n = 2000, at = bored) => {
+          const was = bored, keep = active;
+          bored = at; active = null;
+          const out = {};
+          for (let i = 0; i < n; i++) { const m = pickMove(); out[m.name] = (out[m.name] || 0) + 1; }
+          bored = was; active = keep;
+          return Object.fromEntries(Object.entries(out).map(([k, v]) => [k, +(100 * v / n).toFixed(1) + "%"]));
+        },
       };
     }
 

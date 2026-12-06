@@ -656,6 +656,16 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
         el.style.transform = `translate(${dx * e * I}px, ${dy * e * I + 30 * q * q}px) rotate(${spin * e}deg) scale(${s})`;
         el.style.opacity = o;
       };
+      /* dx/dy are NOT the direction anyone sees. The +30*q*q gravity term
+         grows to a full 30 by the end of the window, and for drop2 that
+         exactly cancels its dy of -30 -- so a call site reading "up and to
+         the right at -35deg" renders a flight measured at -9deg, almost
+         flat. drop1 keeps more of its rise because its dy is -46.
+
+         The effective angle is therefore a RANGE across the flight, steep at
+         the start and flattening to near-horizontal. Measure the rendered
+         travel before trusting these numbers; app-84 found this by sampling
+         48 frames of real screen positions, after arithmetic said otherwise. */
       flick(drop1, 0, -22, -46, -25);
       flick(drop2, 1, 42, -30, 30);
 

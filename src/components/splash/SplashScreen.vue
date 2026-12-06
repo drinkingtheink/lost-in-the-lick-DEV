@@ -6,10 +6,10 @@
  * this component's root. That is why the ids below (#logo, #enter, #iris,
  * #encore) are kept verbatim from the prototype -- the engine looks them up.
  */
-import { ref, watch } from 'vue'
+import { ref, watch, onBeforeUnmount } from 'vue'
 import TheLogo from '../TheLogo.vue'
 import RockerScene from './RockerScene.vue'
-import { useSplashStage } from '../../composables/useSplashStage.js'
+import { useSplashStage, MOVE_CONTROLS } from '../../composables/useSplashStage.js'
 import { useDeadline } from '../../composables/useDeadline.js'
 import { GUITARS, guitar, setGuitar } from '../../composables/useGuitar.js'
 
@@ -34,6 +34,23 @@ const stage = useSplashStage(root, {
    correct on mount and nothing else would tell him until it next changed. */
 const { phase } = useDeadline()
 watch(phase, p => stage.setMood(p), { immediate: true })
+
+/* MAKE HIM DO A THING. The engine starts a move on the next BEAT, not on the
+   click, so there is up to half a second where nothing has happened yet --
+   long enough to read as a dead button. `fired` fills the button for that
+   gap. It is not a toggle and does not track the move: the move itself is on
+   screen, and the button has no business claiming to know when it ends.
+   play() returns false while the exit or encore owns the rig, in which case
+   the button correctly does nothing and does not pretend otherwise. */
+const fired = ref(null)
+let firedTimer = null
+function makeHim(id) {
+  if (!stage.play(id)) return
+  fired.value = id
+  clearTimeout(firedTimer)
+  firedTimer = setTimeout(() => { fired.value = null }, 550)
+}
+onBeforeUnmount(() => clearTimeout(firedTimer))
 
 // the round calls this when votes are locked, to bring him back for an encore
 defineExpose({ encore: stage.encore, replay: stage.replay })
@@ -66,6 +83,18 @@ defineExpose({ encore: stage.encore, replay: stage.replay })
           :aria-pressed="guitar === g.id"
           @click="setGuitar(g.id)"
         >{{ g.name }}</button>
+      </fieldset>
+
+      <fieldset class="rack">
+        <legend>Make him</legend>
+        <button
+          v-for="m in MOVE_CONTROLS"
+          :key="m.id"
+          type="button"
+          class="pick"
+          :class="{ on: fired === m.id }"
+          @click="makeHim(m.id)"
+        >{{ m.label }}</button>
       </fieldset>
     </div>
 
@@ -128,7 +157,10 @@ defineExpose({ encore: stage.encore, replay: stage.replay })
 /* THE RACK. Real buttons with aria-pressed rather than a select or radios:
    the choice takes effect the instant you press it and you are looking at the
    result, so there is nothing to confirm and no state to read back. */
-.rack { display: flex; align-items: center; gap: 6px; margin: 0; padding: 0; border: 0; }
+.rack { display: flex; align-items: center; gap: 6px; margin: 0; padding: 0; border: 0;
+  /* wide enough that the six moves sit on one line on a desktop, and
+     wrapping rather than overflowing when they cannot */
+  flex-wrap: wrap; justify-content: center; max-width: min(92vw, 680px); }
 .rack legend { float: left; margin: 0 8px 0 0; padding: 0;
   font-family: Helvetica, Arial, sans-serif; font-size: 11px; letter-spacing: .14em;
   text-transform: uppercase; opacity: .55; line-height: 26px; }

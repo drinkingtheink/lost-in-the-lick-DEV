@@ -17,6 +17,23 @@ import { PIVOT, HIP_L, HIP_R, ANK_L, ANK_R, HEEL_L, HEEL_R, legD } from './rigGe
  * @param onEnterApp the iris has filled; the round should take over
  * @param onLeaveApp "replay the intro" unwound back to the splash
  */
+/* The moves, for anything that wants to offer them as controls.
+ *
+ * Ids only here; the definitions live inside boot() because they close over
+ * the engine's easing helpers and its clock. boot() checks the two agree, in
+ * dev, because drift between them shows up as a button that silently does
+ * nothing -- the engine would just refuse an unknown name and return false.
+ * Labels are what a person would call the move, not what the code calls it:
+ * "drag" is him having a cigarette, which reads as Smoke on a button. */
+export const MOVE_CONTROLS = [
+  { id: 'drag',     label: 'Smoke' },
+  { id: 'shades',   label: 'Shades' },
+  { id: 'spin',     label: 'Spin' },
+  { id: 'pogo',     label: 'Pogo' },
+  { id: 'duck',     label: 'Duck walk' },
+  { id: 'feedback', label: 'Feedback' },
+]
+
 export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
   let api = null
 
@@ -64,17 +81,14 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
     let puffClock = 0;
     const STRAP = { x: 300, y: 500 };                // guitar swings around here
     /* THE GUITAR'S OWN CENTRE IS MEASURED, NOT WRITTEN DOWN. The spin turns
-       about it, and since the picker landed there is no single right answer:
-       both bodies live in #guitar with one display:none, and their centres
-       sit 29 units apart vertically.
+       about it, and since the picker landed there is no single right
+       answer: every body lives in #guitar with all but one display:none.
 
-         glp -52.8 .. 660.2  x  389.8 .. 667.8  ->  303.7, 528.8  (outline r 374)
-         v     1.0 .. 657.5  x  369.5 .. 727.5  ->  329.3, 548.5  (outline r 374)
-
-       The glp numbers here are its SECOND body -- the first was replaced
-       with the user's own drawing, a proper Les Paul waist and a longer
-       lower bout, which moved its centre 27 left and 9 down. Nothing in
-       this file changed for that, which is the point of measuring.
+       The set went two -> four within an hour (sg, v, glp, fb), so no
+       centres are listed here: any list would be stale by the next guitar.
+       Measure, do not enumerate. Note too that the newer bodies reach as
+       far left as x -99.5, well past the sg's 6.8, so nothing may assume
+       the guitar starts near the origin.
 
        A constant spins whichever instrument it was not measured from about a
        point 29 off its middle. Two constants and a lookup would go stale the
@@ -388,6 +402,14 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
         },
       },
     ];
+
+    if (import.meta.env.DEV) {
+      const declared = MOVE_CONTROLS.map(m => m.id).sort().join();
+      const actual = MOVES.map(m => m.name).sort().join();
+      if (declared !== actual) {
+        console.warn(`[litl] MOVE_CONTROLS and MOVES disagree -- a button will do nothing.\n  controls: ${declared}\n  moves:    ${actual}`);
+      }
+    }
 
     /* Picked on a beat boundary so the move lands with the music, weighted so
        the cheap ones recur and feedback stays a surprise, and never the same

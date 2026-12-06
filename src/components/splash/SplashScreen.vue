@@ -56,7 +56,7 @@ defineExpose({ encore: stage.encore, replay: stage.replay })
       <!-- Below Enter, not above it: this is a thing to fiddle with once you
            have noticed him, never the first decision on the page. -->
       <fieldset class="rack">
-        <legend>His guitar</legend>
+        <legend>His axe</legend>
         <button
           v-for="g in GUITARS"
           :key="g.id"

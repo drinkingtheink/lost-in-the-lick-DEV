@@ -122,7 +122,14 @@ defineExpose({ root })
              it, so at rest it sits inside the body's silhouette and is simply
              not visible. That is what lets the windmill start and end without
              a hand fading into existence, which would read as a bug. The
-             engine rotates it about SHOULDER; it is parked here otherwise. -->
+             engine rotates it about SHOULDER; it is parked here otherwise.
+
+             #strum and #guitar are SIBLINGS under #top, which is the group
+             anything else rotates. A transform on #top therefore moves both
+             identically and their relative position is rigid -- so the
+             covering holds at every angle he can be swung to, and nobody
+             needs to re-check it per pose. The one case that would expose
+             the hand is rendering this rig WITHOUT <g id="guitar">. -->
         <g id="strum">
           <g fill="#0c0c0c">
             <rect x="96" y="518" width="68" height="60" rx="26"/>

@@ -6,10 +6,11 @@
  * this component's root. That is why the ids below (#logo, #enter, #iris,
  * #encore) are kept verbatim from the prototype -- the engine looks them up.
  */
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import TheLogo from '../TheLogo.vue'
 import RockerScene from './RockerScene.vue'
 import { useSplashStage } from '../../composables/useSplashStage.js'
+import { useDeadline } from '../../composables/useDeadline.js'
 
 const emit = defineEmits(['enter-app', 'leave-app'])
 
@@ -25,6 +26,13 @@ const stage = useSplashStage(root, {
   onEnterApp: () => emit('enter-app'),
   onLeaveApp: () => emit('leave-app'),
 })
+
+/* The rocker reads the same deadline the ON AIR lamp does, so the mascot is
+   tied to real state rather than decorating around it: he winds up as voting
+   closes and winds down once it has. immediate, because the phase is already
+   correct on mount and nothing else would tell him until it next changed. */
+const { phase } = useDeadline()
+watch(phase, p => stage.setMood(p), { immediate: true })
 
 // the round calls this when votes are locked, to bring him back for an encore
 defineExpose({ encore: stage.encore, replay: stage.replay })

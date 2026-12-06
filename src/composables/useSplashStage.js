@@ -94,7 +94,19 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
       rays.appendChild(l);
     }
 
-    let bpm = 120, playing = true, boost = 0;
+    /* HE ANSWERS TO THE DEADLINE. Same four phases the ON AIR lamp reads, so
+       the mascot is wired to real state rather than decorating around it: as
+       voting closes he plays faster, and once it has closed there is nothing
+       left to play for and he winds down. Set by the host; defaults to open,
+       so the splash is correct before anything tells it otherwise. */
+    const MOOD = {
+      open:  { bpm: 120, boredFloor: 0 },
+      today: { bpm: 128, boredFloor: 0 },
+      final: { bpm: 148, boredFloor: 0 },      // last two hours, and he knows
+      off:   { bpm: 94,  boredFloor: .85 },    // closed: playing to an empty room
+    };
+    let mood = "open";
+    let playing = true, boost = 0;
     let beats = 0, last = performance.now();
 
     /* Clicking him used to set boost = 1, which decays at 0.5/sec -- about two
@@ -410,15 +422,19 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
       /* mod still holds last frame's values here, which is deliberate: the
          tempo multiplier has to be applied to the clock before the scheduler
          reads the clock back. One frame of lag on a tempo ramp is invisible. */
-      if (playing) beats += dt * bpm * mod.tempo / 60;
+      if (playing) beats += dt * MOOD[mood].bpm * mod.tempo / 60;
       boost = Math.max(0, boost - dt * 0.5);
 
-      bored = clamp(((now - lastPoke) / 1000 - BORED_AFTER) / BORED_OVER, 0, 1);
+      bored = Math.max(MOOD[mood].boredFloor,
+        clamp(((now - lastPoke) / 1000 - BORED_AFTER) / BORED_OVER, 0, 1));
 
       // Every frame starts from neutral, which is why an interrupted move
       // needs no cleanup -- there is nothing left of it next frame.
       Object.assign(mod, MOD0);
-      if (exitT < 0 && retT < 0 && playing) {
+      /* retT >= 0 is the encore, and moves are allowed once he has LANDED:
+         before that the drop owns the rig. The encore's own transform still
+         wins, because the mod.lift branch below is an else-if behind it. */
+      if (exitT < 0 && playing && (retT < 0 || retLanded)) {
         if (!active && beats >= nextMoveBeat) { active = pickMove(); moveStart = Math.ceil(beats); }
         if (active) {
           const mt = (beats - moveStart) / active.beats;
@@ -484,7 +500,14 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
         const sq = q < 1 ? 0 : 0.3 * Math.exp(-a * 8.5) * Math.cos(a * 20);
         const syR = 1 - sq, sxR = 1 / Math.sqrt(syR);
         rigT = `translate(0px, ${drop.toFixed(1)}px) translate(${FEET.x}px, ${FEET.y}px) scale(${sxR.toFixed(4)}, ${syR.toFixed(4)}) translate(${-FEET.x}px, ${-FEET.y}px)`;
-        if (q >= 1 && !retLanded) { retLanded = true; boost = 1.9; }
+        if (q >= 1 && !retLanded) {
+          retLanded = true; boost = 1.9;
+          /* The encore is the payoff for locking in a round, and it used to
+             be the idle loop at higher intensity -- the same thing, faster.
+             He lands into a windmill instead. */
+          const wm = MOVES.find(m => m.name === "windmill");
+          if (wm) { active = wm; moveStart = beats; nextMoveBeat = Infinity; }
+        }
         const st = clamp(a / 0.55, 0, 1);
         const live = retLanded && st < 1;
         const sr = live ? 40 + 820 * ease(st) : 0, sw = live ? 24 * (1 - st) : 0;
@@ -864,7 +887,8 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
       window.__lick = {
         play: playMove,
         moves: () => MOVES.map(m => m.name),
-        state: () => ({ bored: +bored.toFixed(2), shredding: shredding(), active: active && active.name,
+        mood: m => { if (MOOD[m]) mood = m; return mood; },
+        state: () => ({ mood, bpm: MOOD[mood].bpm, bored: +bored.toFixed(2), shredding: shredding(), active: active && active.name,
                         beats: +beats.toFixed(1), nextMoveBeat: +nextMoveBeat.toFixed(1) }),
         /* Roll the real picker n times at a given boredom and report the
            split. The weighting was badly wrong and I had no way to see it
@@ -884,6 +908,7 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
       replay: resetIntro,
       encore: encore_,
       play: playMove,
+      setMood: m => { if (MOOD[m]) mood = m; },
       destroy() {
         running = false
         if (rafId) cancelAnimationFrame(rafId)
@@ -901,5 +926,6 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
     replay: () => api && api.replay(),
     encore: () => api && api.encore(),
     play: name => !!api && api.play(name),
+    setMood: m => { api && api.setMood(m) },
   }
 }

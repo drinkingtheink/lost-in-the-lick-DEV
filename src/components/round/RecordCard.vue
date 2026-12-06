@@ -4,7 +4,7 @@
  * --label is this record's own ink; it stays on the sleeve and the label
  * itself, so the card is plain white stock.
  */
-import { computed } from 'vue'
+import { computed, ref, watch, onBeforeUnmount } from 'vue'
 import { MAX_PER } from '../../data/tracks.js'
 import LickBadge from '../LickBadge.vue'
 
@@ -19,6 +19,50 @@ const props = defineProps({
 })
 
 defineEmits(['give', 'spin', 'note'])
+
+/*
+ * THE NEEDLE POSITION. Nothing is actually playing, so this is a clock
+ * started when you hit Spin it -- but it is a real clock against the real
+ * runtime, not a decorative number, so a record reaches its own end and
+ * stops counting there rather than running forever.
+ *
+ * It is ONE source of truth on purpose: the same elapsed drives the readout,
+ * the progress bar and the tonearm's creep across the side. The arm used to
+ * sweep on a hardcoded 70s regardless of the track, so a 2:24 and a 7:04
+ * crossed the record at the same rate and neither agreed with anything the
+ * card said. Its duration now comes from --side, below.
+ */
+const seconds = computed(() => {
+  const [m, s] = String(props.track.length || '0:00').split(':').map(Number)
+  return (m || 0) * 60 + (s || 0)
+})
+const elapsed = ref(0)
+let timer = null, startedAt = 0
+
+function stopClock() {
+  if (timer) { clearInterval(timer); timer = null }
+}
+watch(() => props.spinning, on => {
+  stopClock()
+  elapsed.value = 0
+  if (!on) return
+  startedAt = performance.now()
+  // 250ms, not 1000: the readout only needs a second, but the bar is
+  // interpolating between ticks and a one-second step is visible as a stutter
+  timer = setInterval(() => {
+    const t = (performance.now() - startedAt) / 1000
+    if (t >= seconds.value) { elapsed.value = seconds.value; stopClock(); return }
+    elapsed.value = t
+  }, 250)
+})
+onBeforeUnmount(stopClock)
+
+const clock = n => {
+  const t = Math.floor(n)
+  return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`
+}
+const position = computed(() => clock(elapsed.value))
+const played = computed(() => seconds.value ? Math.min(1, elapsed.value / seconds.value) : 0)
 
 const presets = Array.from({ length: MAX_PER }, (_, k) => k + 1)
 const disabled = computed(() => props.track.mine || props.locked)
@@ -40,7 +84,7 @@ const tilt = computed(() =>
   <article
     class="track card"
     :class="{ mine: track.mine, 'is-mine': track.mine, voted: points > 0, 'is-voted': points > 0, spinning }"
-    :style="{ '--label': ink, '--tilt': tilt }"
+    :style="{ '--label': ink, '--tilt': tilt, '--side': seconds + 's' }"
   >
     <span v-if="track.mine" class="card-sticker">YOUR PICK</span>
 
@@ -99,8 +143,14 @@ const tilt = computed(() =>
           <dl>
             <div><dt>Album</dt><dd>{{ track.album }}</dd></div>
             <div><dt>Label</dt><dd>{{ track.label }} · {{ cat }}</dd></div>
-            <div><dt>Length</dt><dd>{{ track.length }}</dd></div>
+            <div class="pos"><dt>Position</dt><dd>{{ position }}<span> / {{ track.length }}</span></dd></div>
           </dl>
+          <!-- the groove: same elapsed as the readout and the tonearm -->
+          <div class="groove" role="progressbar" :aria-valuenow="Math.round(played * 100)"
+               aria-valuemin="0" aria-valuemax="100"
+               :aria-label="`${track.title} position`">
+            <i :style="{ transform: `scaleX(${played})` }"></i>
+          </div>
         </div>
       </div>
 
@@ -326,7 +376,8 @@ const tilt = computed(() =>
    spinning state, not on .arm, so the arm still lifts away immediately when the
    record goes home -- an exit should not wait for the entrance's cue. */
 .track.spinning .arm { opacity: 1; transform: rotate(0deg); transition: opacity .3s .55s;
-  animation: armDrop .6s .55s cubic-bezier(.3, 1.4, .5, 1) both, armTrack 70s linear 1.15s forwards; }
+  animation: armDrop .6s .55s cubic-bezier(.3, 1.4, .5, 1) both,
+             armTrack var(--side, 70s) linear 1.15s forwards; }
 .track.spinning .arm i { animation: bob 1.8s ease-in-out infinite; }
 @keyframes armDrop { from { transform: rotate(18deg); } to { transform: rotate(0deg); } }
 /* and then it creeps inward across the side, like a side actually playing */
@@ -379,13 +430,25 @@ h3 { font-family: "Alfa Slab One", Rockwell, "Roboto Slab", Georgia, serif; font
 .sleeveback dt { font: 700 9px/1 "Work Sans", sans-serif; letter-spacing: .14em;
   text-transform: uppercase; color: var(--sepia); }
 .sleeveback dd { margin: 0; font: 600 13px/1.2 "Work Sans", sans-serif; overflow-wrap: anywhere; }
+/* THE GROOVE. Scale, not width: width would lay the row out again four times
+   a second for every card on screen, and this only ever needs to paint. The
+   250ms tick plus a 250ms linear transition means it advances continuously
+   rather than in visible steps. */
+.groove { height: 6px; margin-top: 10px; border: 2px solid var(--ink); border-radius: 999px;
+  background: var(--paper-2); overflow: hidden; }
+.groove i { display: block; height: 100%; background: var(--label); border-radius: 999px;
+  transform-origin: 0 50%; transform: scaleX(0); transition: transform .25s linear; }
+
 /* The runtime is the one number you actually look for, so it is set like one.
    Scoped `dl > div`, NOT `div:last-child`: .sb-in is also a last child, so the
    loose selector reached every dd and set the whole strip in the display face.
    Adding a wrapper to fix the collapse quietly broke a selector two rules
    away. */
 .sleeveback dl > div:last-child dd { font-family: "Alfa Slab One", Rockwell, Georgia, serif;
-  font-weight: 400; font-size: 15px; letter-spacing: .02em; white-space: nowrap; }
+  font-weight: 400; font-size: 15px; letter-spacing: .02em; white-space: nowrap;
+  font-variant-numeric: tabular-nums; }
+/* the runtime is the quiet half of it; the needle position is the live half */
+.sleeveback .pos dd span { color: var(--sepia); }
 
 .note { margin-top: 10px; font-size: 14px; }
 .note summary { cursor: pointer; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; width: max-content; min-height: 28px; }

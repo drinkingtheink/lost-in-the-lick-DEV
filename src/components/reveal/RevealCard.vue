@@ -11,6 +11,7 @@
 import { computed } from 'vue'
 import EmberSparks from '../EmberSparks.vue'
 import LickRocker from '../LickRocker.vue'
+import Avatar from '../Avatar.vue'
 
 const props = defineProps({
   place: { type: Number, required: true },
@@ -63,6 +64,13 @@ const printDelay = computed(() => `${0.3 + (props.place - 1) * 0.15}s`)
       <h3>{{ track.title }}</h3>
       <p class="artist">{{ track.artist }} · {{ track.year }}</p>
 
+      <!-- The label already carries the name, but it is 9px and set in a ring
+           of vinyl. This is the line that actually answers "who picked this". -->
+      <p class="picked">
+        <Avatar :name="by" :size="place === 1 ? 'md' : 'sm'" />
+        <span>picked by <b>{{ by }}</b><em v-if="mine"> · you</em></span>
+      </p>
+
       <div class="score">
         <div class="share"><i :style="{ width: Math.round(share * 100) + '%' }"></i></div>
         <b>{{ points }}</b><span class="unit">pts</span>
@@ -71,7 +79,8 @@ const printDelay = computed(() => `${0.3 + (props.place - 1) * 0.15}s`)
 
       <ul v-if="notes.length" class="notes">
         <li v-for="(n, i) in notes" :key="i">
-          <q>{{ n.text }}</q><cite>— {{ n.by }}</cite>
+          <q>{{ n.text }}</q>
+          <cite><Avatar :name="n.by" size="sm" />{{ n.by }}</cite>
         </li>
       </ul>
     </div>
@@ -173,6 +182,11 @@ h3 { font-family: "Alfa Slab One", Rockwell, Georgia, serif; font-weight: 400;
   font-size: 21px; line-height: 1.1; margin: 0; overflow-wrap: anywhere; }
 .artist { margin: 3px 0 0; font-weight: 600; font-size: 14px; color: var(--sepia); }
 
+.picked { display: flex; align-items: center; gap: 8px; margin: 8px 0 0;
+  font-size: 13px; color: var(--sepia); }
+.picked b { color: var(--ink); font-weight: 700; }
+.picked em { font-style: normal; font-weight: 700; color: var(--punch); }
+
 .score { display: flex; align-items: baseline; gap: 8px; margin-top: 10px; }
 /* named .share, not .bar: StationBar's root element is <header class="bar">,
    and a parent's scoped id lands on a child component's root. This component
@@ -193,8 +207,10 @@ h3 { font-family: "Alfa Slab One", Rockwell, Georgia, serif; font-weight: 400;
   border-top: 2px dotted var(--khaki-d); }
 .notes li { font-size: 14px; line-height: 1.4; }
 .notes q { quotes: none; color: var(--ink); }
-.notes cite { display: block; font: 700 11px/1 "Work Sans", sans-serif; letter-spacing: .1em;
-  text-transform: uppercase; color: var(--sepia); font-style: normal; margin-top: 4px; }
+/* the dash is gone: the face is what marks it as a byline now */
+.notes cite { display: flex; align-items: center; gap: 7px;
+  font: 700 11px/1 "Work Sans", sans-serif; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--sepia); font-style: normal; margin-top: 6px; }
 
 @media (max-width: 600px) {
   .result { grid-template-columns: 36px 76px minmax(0, 1fr); gap: 10px; padding: 12px; }

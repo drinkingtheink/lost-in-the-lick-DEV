@@ -13,6 +13,8 @@
 import { computed, inject } from 'vue'
 import { useDeadline } from '../../composables/useDeadline.js'
 import TheLogo from '../TheLogo.vue'
+import Avatar from '../Avatar.vue'
+import { YOU } from '../../data/tracks.js'
 
 const nav = inject('litl-nav', null)
 
@@ -30,7 +32,6 @@ const LINKS = [
 
 defineProps({
   ticker: { type: String, required: true },
-  initials: { type: String, default: 'JH' },
 })
 </script>
 
@@ -62,7 +63,7 @@ defineProps({
       </button>
     </nav>
     <div class="ticker" aria-live="polite"><span>{{ ticker }}</span></div>
-    <div class="who" title="You">{{ initials }}</div>
+    <Avatar :name="YOU" on-dark labelled />
   </header>
 </template>
 
@@ -117,8 +118,11 @@ defineProps({
 @media (prefers-reduced-motion: reduce) {
   .ticker span { padding-left: 0; }
 }
-.who { flex: none; width: 38px; height: 38px; border-radius: 50%; background: var(--khaki); color: var(--ink);
-  display: grid; place-items: center; font: 700 14px/1 "Work Sans", sans-serif; border: 2px solid var(--white); }
+/* The avatar used to be a local .who: a khaki disc with hardcoded initials,
+   which meant the one face that is definitely you was the only one on the
+   whole app not pressed in --punch. It is the shared <Avatar> now, and the
+   initials come off YOU rather than a prop default that could disagree with
+   every other name on screen. */
 
 /* The ticker is decorative and the nav is not, so the ticker goes first. */
 @media (max-width: 860px) {

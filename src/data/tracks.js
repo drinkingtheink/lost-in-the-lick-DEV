@@ -57,6 +57,21 @@ export const RESULTS = [
   { id: 'a6', by: 'Nina',    points: 4 },
 ]
 
+/*
+ * The league roster. Derived from RESULTS so it cannot drift from who actually
+ * played, but SORTED ALPHABETICALLY, and that is not cosmetic: RESULTS is in
+ * finishing order, so rendering it in its own order during the round would
+ * publish the result ranking on the crate page, before anyone has seen it.
+ * Names are public -- you know who is in your league -- but the order is not.
+ *
+ * Declared AFTER RESULTS on purpose. It was above it, which builds clean and
+ * then dies at runtime on the temporal dead zone -- a blank page, not an error
+ * the bundler will tell you about.
+ */
+export const MEMBERS = [...new Set(RESULTS.map(r => r.by))]
+  .sort((a, b) => a.localeCompare(b))
+
+
 // Liner notes other people left, which only get a name attached now.
 export const NOTES = {
   a2: [

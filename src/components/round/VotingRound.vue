@@ -10,11 +10,12 @@ import StationBar from './StationBar.vue'
 import CrateShot from './CrateShot.vue'
 import TunerDial from './TunerDial.vue'
 import RecordCard from './RecordCard.vue'
+import Avatar from '../Avatar.vue'
 import PointsPanel from './PointsPanel.vue'
 import LockStamp from './LockStamp.vue'
 import StyleGuide from '../StyleGuide.vue'
 import { useVotingRound } from '../../composables/useVotingRound.js'
-import { TRACKS, LABEL_INK, catalogueNo } from '../../data/tracks.js'
+import { TRACKS, LABEL_INK, catalogueNo, MEMBERS } from '../../data/tracks.js'
 
 const emit = defineEmits(['locked', 'lock-state', 'replay', 'reveal', 'standings'])
 
@@ -72,7 +73,14 @@ onBeforeUnmount(() => { clearTimeout(stampIn); clearTimeout(stampOut) })
       <CrateShot />
       <div class="round-in">
         <div class="league">
-          <b>The Wednesday Crew</b><span>Round 4 of 10</span><span>9 listeners</span>
+          <b>The Wednesday Crew</b><span>Round 4 of 10</span>
+          <!-- Who is playing. Names only, in alphabetical order: during the
+               round nothing here may hint at who submitted what, or at how
+               they are doing. See MEMBERS in tracks.js. -->
+          <span class="crew">
+            <Avatar v-for="m in MEMBERS" :key="m" :name="m" size="sm" on-dark labelled class="face" />
+            <em>{{ MEMBERS.length }} listeners</em>
+          </span>
         </div>
         <h1>Killer <em>Licks</em></h1>
         <p class="prompt">
@@ -158,6 +166,11 @@ onBeforeUnmount(() => { clearTimeout(stampIn); clearTimeout(stampOut) })
 .league { font-weight: 600; font-size: 14px; display: flex; flex-wrap: wrap; gap: 6px 16px;
   color: var(--khaki); text-shadow: 0 1px 8px rgba(12, 12, 12, .7); }
 .league b { background: var(--paper); color: var(--ink); padding: 2px 8px; border-radius: 4px; font-weight: 700; text-shadow: none; }
+/* overlapped into a stack, the way a row of sleeves leans in a crate */
+.crew { display: flex; align-items: center; gap: 8px; }
+.crew .face { margin-right: -7px; }
+.crew .face:last-of-type { margin-right: 0; }
+.crew em { font-style: normal; margin-left: 6px; }
 .round h1 { font-family: "Alfa Slab One", Rockwell, "Roboto Slab", Georgia, serif; font-weight: 400; margin: 0;
   font-size: clamp(34px, 5vw, 52px); line-height: 1.05; text-wrap: balance;
   color: var(--white); text-shadow: 0 3px 18px rgba(12, 12, 12, .6); }

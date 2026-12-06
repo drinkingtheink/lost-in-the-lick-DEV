@@ -10,6 +10,7 @@ import { computed } from 'vue'
 import StationBar from '../round/StationBar.vue'
 import StyleGuide from '../StyleGuide.vue'
 import CrateShot from '../round/CrateShot.vue'
+import Avatar from '../Avatar.vue'
 import { PLAYED, STANDINGS, ROUND, ROUNDS, YOU } from '../../data/tracks.js'
 
 
@@ -62,6 +63,8 @@ const remaining = ROUNDS - PLAYED.length
             <span v-if="r.place === 1" class="card-sticker is-top">LEADING</span>
 
             <span class="place">{{ r.place }}</span>
+
+            <Avatar :name="r.name" :size="r.place === 1 ? 'lg' : 'md'" raised />
 
             <div class="who">
               <h3>{{ r.name }}<em v-if="r.you"> · you</em></h3>
@@ -133,7 +136,8 @@ h1 em { font-style: normal; color: var(--teal); -webkit-text-stroke: 1.5px var(-
   display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: clamp(20px, 3vw, 40px); align-items: start; }
 
 .table { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
-.row { position: relative; display: grid; grid-template-columns: 52px minmax(0, 1fr) auto;
+/* place, face, name block, total */
+.row { position: relative; display: grid; grid-template-columns: 52px auto minmax(0, 1fr) auto;
   gap: 16px; align-items: center; padding: 14px; }
 .place { font-family: "Alfa Slab One", Rockwell, Georgia, serif; font-size: 30px; line-height: 1;
   text-align: center; color: var(--sepia); }
@@ -184,7 +188,7 @@ h1 em { font-style: normal; color: var(--teal); -webkit-text-stroke: 1.5px var(-
   .season { position: static; }
 }
 @media (max-width: 600px) {
-  .row { grid-template-columns: 40px minmax(0, 1fr) auto; gap: 10px; padding: 12px; }
+  .row { grid-template-columns: 40px auto minmax(0, 1fr) auto; gap: 10px; padding: 12px; }
   .place { font-size: 24px; }
   .total { font-size: 22px; min-width: 52px; }
   .form li { width: 22px; height: 20px; font-size: 10px; line-height: 16px; }

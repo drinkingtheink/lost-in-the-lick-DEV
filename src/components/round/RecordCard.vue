@@ -91,6 +91,19 @@ const tilt = computed(() =>
         </div>
       </div>
 
+      <!-- THE SLEEVE BACK, which only exists while it is playing. Collapsed to
+           nothing the rest of the time, so a crate of nine records stays a
+           list you can scan rather than nine paragraphs. -->
+      <div class="sleeveback" :class="{ open: spinning }" :aria-hidden="spinning ? undefined : 'true'">
+        <div class="sb-in">
+          <dl>
+            <div><dt>Album</dt><dd>{{ track.album }}</dd></div>
+            <div><dt>Label</dt><dd>{{ track.label }} · {{ cat }}</dd></div>
+            <div><dt>Length</dt><dd>{{ track.length }}</dd></div>
+          </dl>
+        </div>
+      </div>
+
       <p v-if="track.mine" class="yours"><b>Your submission.</b> The rest of the crate decides this one.</p>
 
       <details v-if="!track.mine" class="note" :open="!!note">
@@ -335,6 +348,45 @@ h3 { font-family: "Alfa Slab One", Rockwell, "Roboto Slab", Georgia, serif; font
 .presets button[aria-pressed="true"] { background: linear-gradient(#ff7a5c, var(--hot)); color: var(--white); box-shadow: inset 0 3px 0 rgba(0,0,0,.25); transform: translateY(1px); }
 .presets button:disabled { opacity: .35; cursor: not-allowed; }
 .presets button:focus-visible, .play:focus-visible, .note textarea:focus-visible { outline: 3px solid var(--hot); outline-offset: 2px; }
+/* THE SLEEVE BACK. Opens on 0fr -> 1fr rather than a max-height guess: the
+   album titles here run from "Elephant" to "Layla and Other Assorted Love
+   Songs", so any fixed height is either clipping the long one or leaving a
+   hole under the short one. The grid row measures whatever is actually in it.
+
+   The OPEN state is the declared one -- 1fr, full opacity -- so with motion
+   suppressed the strip is simply already there while a record plays, which is
+   the correct still frame. Closed is the transition away from it. */
+.sleeveback { display: grid; grid-template-rows: 0fr;
+  transition: grid-template-rows .32s cubic-bezier(.3, .9, .3, 1), opacity .2s, margin-top .32s;
+  opacity: 0; margin-top: 0; }
+/* The wrapper is not decoration, it is the thing that can actually reach zero.
+   min-height:0 frees the CONTENT box; padding and border are added on top of
+   it regardless, so hanging the rule and the 10px off the <dl> left a 12px
+   sliver of closed strip -- measured, not theorised. The spacing lives on the
+   dl and the collapsing is done by a box that has neither. */
+.sleeveback .sb-in { min-height: 0; overflow: hidden; }
+/* Album on its own row, label and length sharing the next. A flex-wrap row
+   put the break wherever the album title happened to run out of width, so
+   "Elephant" and "Layla and Other Assorted Love Songs" laid out differently;
+   this is the same shape for every record. */
+.sleeveback dl { margin: 0; padding-top: 10px;
+  border-top: 2px dotted var(--khaki-d);
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 20px; }
+.sleeveback dl > div:first-child { grid-column: 1 / -1; }
+.track.spinning .sleeveback { grid-template-rows: 1fr; opacity: 1; margin-top: 12px; }
+
+.sleeveback dl > div { display: grid; gap: 1px; min-width: 0; }
+.sleeveback dt { font: 700 9px/1 "Work Sans", sans-serif; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--sepia); }
+.sleeveback dd { margin: 0; font: 600 13px/1.2 "Work Sans", sans-serif; overflow-wrap: anywhere; }
+/* The runtime is the one number you actually look for, so it is set like one.
+   Scoped `dl > div`, NOT `div:last-child`: .sb-in is also a last child, so the
+   loose selector reached every dd and set the whole strip in the display face.
+   Adding a wrapper to fix the collapse quietly broke a selector two rules
+   away. */
+.sleeveback dl > div:last-child dd { font-family: "Alfa Slab One", Rockwell, Georgia, serif;
+  font-weight: 400; font-size: 15px; letter-spacing: .02em; white-space: nowrap; }
+
 .note { margin-top: 10px; font-size: 14px; }
 .note summary { cursor: pointer; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; width: max-content; min-height: 28px; }
 .note textarea { width: 100%; margin-top: 6px; min-height: 64px; font: 16px/1.4 "Work Sans", sans-serif; padding: 8px 10px;

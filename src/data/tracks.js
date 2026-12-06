@@ -5,16 +5,36 @@ export const MAX_PER = 4
 export const ROUND = 4
 export const ROUNDS = 10
 
+/*
+ * album / label / length are the sleeve-back details, shown on the card while
+ * a record is spinning.
+ *
+ * These are the commonly cited ORIGINAL RELEASE values and should be treated
+ * as sample data, not as a discography. Runtimes and labels genuinely differ
+ * between pressings, territories, single edits and reissues -- Layla is the
+ * 7:04 album version rather than the 2:43 single edit, Day Tripper was a
+ * double A-side single before it was an album track -- so if this ever points
+ * at a real catalogue, take these from it rather than trusting them here.
+ */
 export const TRACKS = [
-  { id: 'a1', title: "Sweet Child o' Mine", artist: "Guns N' Roses", year: 1987 },
-  { id: 'a2', title: 'Seven Nation Army', artist: 'The White Stripes', year: 2003 },
-  { id: 'a3', title: 'Layla', artist: 'Derek and the Dominos', year: 1970 },
-  { id: 'a4', title: 'Day Tripper', artist: 'The Beatles', year: 1965, mine: true },
-  { id: 'a5', title: 'Smoke on the Water', artist: 'Deep Purple', year: 1972 },
-  { id: 'a6', title: 'Oh, Pretty Woman', artist: 'Roy Orbison', year: 1964 },
-  { id: 'a7', title: 'Last Nite', artist: 'The Strokes', year: 2001 },
-  { id: 'a8', title: 'Brianstorm', artist: 'Arctic Monkeys', year: 2007 },
-  { id: 'a9', title: 'Little Wing', artist: 'The Jimi Hendrix Experience', year: 1967 },
+  { id: 'a1', title: "Sweet Child o' Mine", artist: "Guns N' Roses", year: 1987,
+    album: 'Appetite for Destruction', label: 'Geffen', length: '5:56' },
+  { id: 'a2', title: 'Seven Nation Army', artist: 'The White Stripes', year: 2003,
+    album: 'Elephant', label: 'XL / V2', length: '3:51' },
+  { id: 'a3', title: 'Layla', artist: 'Derek and the Dominos', year: 1970,
+    album: 'Layla and Other Assorted Love Songs', label: 'Atco', length: '7:04' },
+  { id: 'a4', title: 'Day Tripper', artist: 'The Beatles', year: 1965, mine: true,
+    album: 'Single (double A-side)', label: 'Parlophone', length: '2:48' },
+  { id: 'a5', title: 'Smoke on the Water', artist: 'Deep Purple', year: 1972,
+    album: 'Machine Head', label: 'Purple', length: '5:40' },
+  { id: 'a6', title: 'Oh, Pretty Woman', artist: 'Roy Orbison', year: 1964,
+    album: 'Single', label: 'Monument', length: '2:58' },
+  { id: 'a7', title: 'Last Nite', artist: 'The Strokes', year: 2001,
+    album: 'Is This It', label: 'RCA / Rough Trade', length: '3:17' },
+  { id: 'a8', title: 'Brianstorm', artist: 'Arctic Monkeys', year: 2007,
+    album: 'Favourite Worst Nightmare', label: 'Domino', length: '2:51' },
+  { id: 'a9', title: 'Little Wing', artist: 'The Jimi Hendrix Experience', year: 1967,
+    album: 'Axis: Bold as Love', label: 'Track / Reprise', length: '2:24' },
 ]
 
 // Each record is pressed on its own label ink; magenta is held back for your own pick.

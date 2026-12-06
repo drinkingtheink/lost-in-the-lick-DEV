@@ -19,15 +19,22 @@ import { PIVOT, HIP_L, HIP_R, ANK_L, ANK_R, HEEL_L, HEEL_R, legD } from './rigGe
  */
 /* The moves, for anything that wants to offer them as controls.
  *
+ * NOT EVERY MOVE GETS A BUTTON, and that is the point of the list being
+ * separate. `shades` is deliberately absent: his sunglasses slipping and
+ * being nodded back up is a thing that HAPPENS TO HIM, and putting it behind
+ * a button turns an accident into a trick. The scheduler still fires it.
+ *
  * Ids only here; the definitions live inside boot() because they close over
- * the engine's easing helpers and its clock. boot() checks the two agree, in
- * dev, because drift between them shows up as a button that silently does
- * nothing -- the engine would just refuse an unknown name and return false.
+ * the engine's easing helpers and its clock. boot() checks in dev that every
+ * id here NAMES A REAL MOVE -- one way, not equality, since moves without
+ * buttons are expected. A button naming a move that does not exist would be
+ * silently dead: play() refuses an unknown name and returns false, which
+ * looks exactly like a control that does nothing.
+ *
  * Labels are what a person would call the move, not what the code calls it:
  * "drag" is him having a cigarette, which reads as Smoke on a button. */
 export const MOVE_CONTROLS = [
   { id: 'drag',     label: 'Smoke' },
-  { id: 'shades',   label: 'Shades' },
   { id: 'spin',     label: 'Spin' },
   { id: 'pogo',     label: 'Pogo' },
   { id: 'duck',     label: 'Duck walk' },
@@ -404,10 +411,10 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
     ];
 
     if (import.meta.env.DEV) {
-      const declared = MOVE_CONTROLS.map(m => m.id).sort().join();
-      const actual = MOVES.map(m => m.name).sort().join();
-      if (declared !== actual) {
-        console.warn(`[litl] MOVE_CONTROLS and MOVES disagree -- a button will do nothing.\n  controls: ${declared}\n  moves:    ${actual}`);
+      const names = MOVES.map(m => m.name);
+      const orphans = MOVE_CONTROLS.filter(c => !names.includes(c.id)).map(c => c.id);
+      if (orphans.length) {
+        console.warn(`[litl] button(s) naming no such move, so they will do nothing: ${orphans.join(", ")}. Moves are: ${names.join(", ")}`);
       }
     }
 

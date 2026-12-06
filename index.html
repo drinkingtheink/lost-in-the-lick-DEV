@@ -7,6 +7,23 @@
 <meta name="description" content="A song league for people who argue about riffs. Everyone drops a track in the crate, the round votes anonymously, and the names only come off at the reveal.">
 <meta name="theme-color" content="#f4ead3">
 
+<!-- FAVICON. The JH monogram, the same mark the other projects carry -- it
+     identifies the author rather than this app, which is why it is shared
+     and why it is not in Lost in the Lick's palette. Its teal is #00d0c5;
+     the nearest palette ink is --teal #0f8a84 and it is deliberately NOT
+     recoloured to match, because then it would stop being the mark.
+
+     .ico is only for browsers too old to take the SVG, which is why it is
+     declared first and narrowed with sizes -- without that, some browsers
+     prefer the .ico and you get the bitmap on a 4K display. -->
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32x32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="/favicon-16x16.png" type="image/png" sizes="16x16">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="mask-icon" href="/safari-pinned-tab.svg" color="#00d0c5">
+<link rel="manifest" href="/site.webmanifest">
+
 <!-- SOCIAL PREVIEW.
      og.png is GENERATED from the real artwork by tools/make-og.mjs -- the
      rocker out of RockerScene.vue, the wordmark out of logoPaths.js. Re-run

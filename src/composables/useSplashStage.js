@@ -30,7 +30,7 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
     const drop1 = $("drop1"), drop2 = $("drop2"), cig = $("cig");
     const smokeInk = $("smokeInk"), smokeFill = $("smokeFill");
     const sheen = $("sheen"), shadow = $("shadow"), sunDisc = $("sunDisc");
-    const rays = $("rays"), notesLayer = $("notes");
+    const rays = $("rays");
     const sunGroup = $("sun"), smokeGroup = $("smoke");
     const logoPulse = $("logoPulse");
     const rig = $("rig"), logo = $("logo"), cta = root.querySelector(".cta");
@@ -99,25 +99,6 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
       const mx = (hip.x + ank.x) / 2 + side * slack;
       const my = (hip.y + ank.y) / 2;
       path.setAttribute("d", `M${hip.x.toFixed(1)} ${hip.y.toFixed(1)} Q${mx.toFixed(1)} ${my.toFixed(1)} ${ank.x.toFixed(1)} ${ank.y.toFixed(1)}`);
-    }
-
-    // Music notes pool
-    const notes = [];
-    let lastNoteBeat = -1;
-    function spawnNote(b) {
-      const g = document.createElementNS(SVGNS, "use");
-      g.setAttribute("href", Math.random() < 0.5 ? "#note1" : "#note2");
-      g.setAttribute("width", "70"); g.setAttribute("height", "90");
-      notesLayer.appendChild(g);
-      const left = Math.random() < 0.6;
-      notes.push({
-        el: g, born: b,
-        x: left ? 40 + Math.random() * 60 : 560 + Math.random() * 60,
-        y: left ? 470 + Math.random() * 40 : 380 + Math.random() * 30,
-        vx: left ? -40 - Math.random() * 50 : 30 + Math.random() * 50,
-        rot: (Math.random() - 0.5) * 30,
-        life: 3 + Math.random()
-      });
     }
 
     let running = true;
@@ -392,22 +373,6 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
       shadow.setAttribute("rx", (250 + 9 * I * hit).toFixed(1));
       shadow.setAttribute("opacity", (0.2 + 0.06 * hit).toFixed(3));
 
-      // Notes
-      if (playing && Math.floor(b) !== lastNoteBeat) {
-        lastNoteBeat = Math.floor(b);
-      
-      }
-      for (let i = notes.length - 1; i >= 0; i--) {
-        const n = notes[i];
-        const age = (b - n.born) / n.life;
-        if (age >= 1 || age < 0) { n.el.remove(); notes.splice(i, 1); continue; }
-        const x = n.x + n.vx * age * 2.2 + Math.sin(age * 9) * 10;
-        const y = n.y - age * 260;
-        const s = 0.9 + 0.45 * ease(clamp(age * 5, 0, 1));
-        const o = age < 0.1 ? age / 0.1 : 1 - Math.max(0, (age - 0.6) / 0.4);
-        n.el.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(n.rot + Math.sin(age * 7) * 12).toFixed(1)}) scale(${s.toFixed(3)}) translate(-35 -45)`);
-        n.el.setAttribute("opacity", o.toFixed(2));
-      }
 
       rafId = requestAnimationFrame(frame);
     }

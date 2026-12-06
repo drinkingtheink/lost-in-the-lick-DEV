@@ -49,7 +49,6 @@ defineExpose({ root })
       <!-- smoke: black pass then white pass, so overlapping puffs merge into one outlined cloud -->
       <g id="smoke"><g id="smokeInk" fill="#0c0c0c"></g><g id="smokeFill" fill="#fff"></g></g>
 
-      <g id="notes"></g>
 
       <g id="rig">
       <!-- legs (drawn live so they stretch with the bounce) -->

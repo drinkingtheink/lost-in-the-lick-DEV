@@ -30,6 +30,7 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
     const drop1 = $("drop1"), drop2 = $("drop2"), cig = $("cig");
     const smokeInk = $("smokeInk"), smokeFill = $("smokeFill");
     const sheen = $("sheen"), shadow = $("shadow"), sunDisc = $("sunDisc");
+    const emberGlow = root.querySelector(".ember-glow"), emberCore = root.querySelector(".ember-core");
     const rays = $("rays");
     const sunGroup = $("sun"), smokeGroup = $("smoke");
     const logoPulse = $("logoPulse");
@@ -49,6 +50,9 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
     const ENC_DROP = 0.55;                           // how long he takes to fall back onto the stage
     let retT = -1, retLanded = false, encTimer = null;
     logoPulse.style.transformBox = "fill-box"; logoPulse.style.transformOrigin = "center";
+    // same treatment, or scaling the coal pivots it about the SVG origin and
+    // throws it off the top of the frame
+    emberCore.style.transformBox = "fill-box"; emberCore.style.transformOrigin = "center";
 
     // Rig points (source-art pixel space)
     const PIVOT = { x: 310, y: 622 };               // waist: upper body rocks around this
@@ -80,8 +84,100 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
       rays.appendChild(l);
     }
 
-    let bpm = 120, playing = true, shred = false, boost = 0;
+    let bpm = 120, playing = true, boost = 0;
     let beats = 0, last = performance.now();
+
+    /* Clicking him used to set boost = 1, which decays at 0.5/sec -- about two
+       seconds of slightly-more. `shred` was the sustained tier and was never
+       set true anywhere in this file, so it never ran. It does now, and it is
+       counted in BEATS rather than seconds so the burst ends on the music. */
+    let shredUntil = -1;
+    const shredding = () => beats < shredUntil;
+
+    /* He gets bored. If nobody has touched the page for a while the whole
+       performance winds down -- slower, softer, and the move weights tip
+       toward the ones where he stops playing. This, not any single move, is
+       what stops the splash looking identical every time you open it: you
+       almost never catch the same point in the cycle. */
+    let lastPoke = performance.now();
+    const BORED_AFTER = 18, BORED_OVER = 7;   // seconds to start, seconds to settle
+    let bored = 0;
+
+    /* ---- Moves ------------------------------------------------------------
+     * A move is a short modulation layered OVER the idle loop, never a
+     * replacement for it. It writes offsets into `mod` and never assigns a
+     * transform itself.
+     *
+     * That is the whole safety property. The exit sequence can fire on any
+     * frame, and `mod` is reset to MOD0 at the top of every frame, so an
+     * interrupted move leaves nothing behind -- there is no pose to restore
+     * and no cleanup to forget. It also means moves compose with the beat
+     * rather than fighting it: the shoulders keep swaying through a drag.
+     *
+     * Durations are in BEATS, so a move still lands on the music when the
+     * tempo changes underneath it.
+     */
+    const MOD0 = {
+      tempo: 1,        // multiplier on bpm
+      drive: 1,        // multiplier on intensity; 0 means he has stopped playing
+      ang: 0,          // extra upper-body rotation, deg
+      dip: 0,          // extra upper-body drop, px
+      lift: 0,         // whole rig, px -- negative is off the ground
+      shift: 0,        // whole rig, px sideways
+      squash: 0,       // whole rig, 0..1
+      guitar: 0,       // extra rotation about the strap, deg
+      cig: 0,          // extra cigarette rotation, deg
+      ember: 0,        // 0..1 extra coal
+      puff: 1,         // multiplier on the smoke rate
+      slip: 0,         // shades slide down the face, px
+      ankL: 0, ankR: 0,        // ankle lift, px
+      strideL: 0, strideR: 0,  // ankle reach, px
+      sun: 0,          // extra backdrop swell, 0..1
+      hand: 1,         // 0 takes the fretting hand off the neck
+    };
+    const mod = { ...MOD0 };
+
+    // phase helpers. w() ramps 0->1 across [a,b] and holds outside it.
+    const w = (t, a, b) => clamp((t - a) / (b - a), 0, 1);
+    const sm = x => x * x * (3 - 2 * x);
+    const pulse = (t, a, b) => Math.sin(Math.PI * w(t, a, b));
+
+    const MOVES = [
+      {
+        /* The only move where he STOPS, and the reason it is first: every
+           other idea here is MORE motion, and more motion is not variety.
+           Nothing makes the shredding read as energy like four beats of a
+           man having a cigarette. All of it already exists -- the cig is on
+           a spring, the coal has a glow, the smoke has a puff rate. */
+        name: "drag", beats: 8, weight: 3, calm: true,
+        run(m, t) {
+          m.drive = 1 - 0.9 * sm(w(t, 0, .12)) + 0.9 * sm(w(t, .82, 1));
+          m.hand  = 1 - 1.0 * sm(w(t, 0, .12)) + 1.0 * sm(w(t, .82, 1));
+          m.cig   = 32 * sm(w(t, .08, .3)) * (1 - sm(w(t, .52, .64)));  // up to the lip
+          m.ember = pulse(t, .26, .56);                                 // and it catches
+          m.puff  = t < .56 ? 0.12 : (t < .9 ? 8 : 1);                  // holds it, then exhales
+          m.ang   = -4 * pulse(t, .2, .62);                             // head tips back
+        },
+      },
+    ];
+
+    /* Picked on a beat boundary so the move lands with the music, weighted so
+       the cheap ones recur and feedback stays a surprise, and never the same
+       one twice running. When he is bored the calm moves get the weight. */
+    let active = null, moveStart = 0, nextMoveBeat = 12;
+    function pickMove() {
+      const pool = MOVES.filter(mv => mv !== active);
+      const wt = mv => Math.max(.05, mv.weight * (1 + bored * (mv.calm ? 2.5 : -0.75)));
+      let r = Math.random() * pool.reduce((a, mv) => a + wt(mv), 0);
+      for (const mv of pool) { r -= wt(mv); if (r <= 0) return mv; }
+      return pool[pool.length - 1];
+    }
+
+    function poke() {
+      lastPoke = performance.now();
+      boost = 1;
+      shredUntil = beats + 8;
+    }
 
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduce) setPlaying(false);
@@ -106,10 +202,27 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
       if (!running) return;
       const dt = Math.min(0.1, (now - last) / 1000);
       last = now;
-      if (playing) beats += dt * bpm / 60;
+      /* mod still holds last frame's values here, which is deliberate: the
+         tempo multiplier has to be applied to the clock before the scheduler
+         reads the clock back. One frame of lag on a tempo ramp is invisible. */
+      if (playing) beats += dt * bpm * mod.tempo / 60;
       boost = Math.max(0, boost - dt * 0.5);
 
-      let rigT = "none", rayBoost = 0;
+      bored = clamp(((now - lastPoke) / 1000 - BORED_AFTER) / BORED_OVER, 0, 1);
+
+      // Every frame starts from neutral, which is why an interrupted move
+      // needs no cleanup -- there is nothing left of it next frame.
+      Object.assign(mod, MOD0);
+      if (exitT < 0 && retT < 0 && playing) {
+        if (!active && beats >= nextMoveBeat) { active = pickMove(); moveStart = Math.ceil(beats); }
+        if (active) {
+          const mt = (beats - moveStart) / active.beats;
+          if (mt >= 1) { active = null; nextMoveBeat = beats + 8 + Math.random() * 12; }
+          else if (mt >= 0) active.run(mod, mt);
+        }
+      }
+
+      let rigT = "none", rayBoost = mod.sun * 0.3;
       if (exitT >= 0) {
         exitT += dt;
         if (exitT < STRIKE) boost = Math.max(boost, 1.4);            // frantic shredding while he winds up
@@ -173,10 +286,16 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
         shockInk.setAttribute("r", sr.toFixed(1)); shockInk.setAttribute("stroke-width", (live ? sw + 8 : 0).toFixed(1));
         shockFill.setAttribute("r", sr.toFixed(1)); shockFill.setAttribute("stroke-width", sw.toFixed(1));
         rayBoost = live ? Math.sin(Math.PI * Math.min(1, st * 1.5)) : 0;
+      } else if (mod.lift || mod.shift || mod.squash) {
+        // Idle-time whole-body displacement: hops, travel, the crouch before
+        // a hop. Same FEET anchor the launch uses, so he compresses onto the
+        // stage rather than about his middle.
+        const syR = 1 - mod.squash, sxR = 1 / Math.sqrt(syR);
+        rigT = `translate(${mod.shift.toFixed(2)}px, ${mod.lift.toFixed(2)}px) translate(${FEET.x}px, ${FEET.y}px) scale(${sxR.toFixed(4)}, ${syR.toFixed(4)}) translate(${-FEET.x}px, ${-FEET.y}px)`;
       }
       rig.style.transform = rigT;
 
-      const Itarget = (shred ? 1.6 : 1) + boost;
+      const Itarget = ((shredding() ? 1.55 : 1) + boost) * mod.drive * (1 - 0.5 * bored);
       Ism += (Itarget - Ism) * Math.min(1, dt * 3); // ease intensity changes
       const I = Ism;
       const b = beats, p = b % 1;
@@ -184,8 +303,8 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
       const sway = Math.sin(Math.PI * b);            // alternates direction every beat
 
       // Upper body: dip + squash on the beat, headbang sway between
-      const dip = 6 * I * hit;
-      const ang = 2.4 * I * sway + 1.2 * I * hit;
+      const dip = 6 * I * hit + mod.dip;
+      const ang = 2.4 * I * sway + 1.2 * I * hit + mod.ang;
       // Squash on the beat, spring back into a little stretch; head lags the sway
       const angVel = dt > 0 ? (ang - jelly.prevAng) / dt : 0;
       jelly.prevAng = ang;
@@ -217,7 +336,7 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
         const HEFT = 0.55;                                   // how much of the lag shows
         const ox = clamp(HEFT * (local.x - SHADES_AT.x), -5, 5), oy = clamp(HEFT * (local.y - SHADES_AT.y), -5, 5);
         const rot = clamp(HEFT * (shadesS.a - ang), -2, 2);
-        shades.style.transform = `translate(${ox.toFixed(2)}px, ${oy.toFixed(2)}px) translate(${SHADES_AT.x}px, ${SHADES_AT.y}px) rotate(${rot.toFixed(2)}deg) translate(${-SHADES_AT.x}px, ${-SHADES_AT.y}px)`;
+        shades.style.transform = `translate(${ox.toFixed(2)}px, ${(oy + mod.slip).toFixed(2)}px) translate(${SHADES_AT.x}px, ${SHADES_AT.y}px) rotate(${rot.toFixed(2)}deg) translate(${-SHADES_AT.x}px, ${-SHADES_AT.y}px)`;
         // ...and as he clears the top of the frame they finally let go
         if (exitT >= SHADES_OFF_AT) {
           // freeze where they are in scene space, dropping the rig's squash so they don't fly off dented
@@ -256,22 +375,24 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
       }
       // undo the tongue's squash/skew so the guitar stays rigid, then swing it
       const unSquash = `translate(${PIVOT.x}px, ${PIVOT.y}px) scale(${1 / sx}, ${1 / sy}) skewX(${-jelly.k}deg) translate(${-PIVOT.x}px, ${-PIVOT.y}px) `;
-      guitar.style.transform = unSquash + `translate(${STRAP.x}px, ${STRAP.y + spring.y}px) rotate(${spring.a}deg) translate(${-STRAP.x}px, ${-STRAP.y}px)`;
+      guitar.style.transform = unSquash + `translate(${STRAP.x}px, ${STRAP.y + spring.y}px) rotate(${(spring.a + mod.guitar).toFixed(2)}deg) translate(${-STRAP.x}px, ${-STRAP.y}px)`;
 
       // Fretting hand slides between chord shapes every two beats
       const seg = b / 2, k = Math.floor(seg), f = seg - k;
       const from = FRETS[((k - 1) % FRETS.length + FRETS.length) % FRETS.length], to = FRETS[k % FRETS.length];
       const m = Math.min(1, f / 0.45), sm = m * m * (3 - 2 * m);
-      const along = from + (to - from) * sm;
-      const press = 1.5 * hit;
+      const along = (from + (to - from) * sm) * mod.hand;
+      const press = 1.5 * hit * mod.hand;
       hand.style.transform = `translate(${(NECK_DIR.x * along - NECK_DIR.y * press).toFixed(2)}px, ${(NECK_DIR.y * along + NECK_DIR.x * press).toFixed(2)}px)`;
 
       // Feet: left taps every beat, right stomps on the off-beat of every other beat
       const liftL = 9 * I * Math.pow(Math.sin(Math.PI * p), 2);
       const odd = Math.floor(b) % 2 === 1;
       const liftR = odd ? 6 * I * Math.pow(Math.sin(Math.PI * p), 2) : 0;
-      const lT = `translate(${HEEL_L.x}px, ${HEEL_L.y}px) rotate(${liftL}deg) translate(${-HEEL_L.x}px, ${-HEEL_L.y}px)`;
-      const rT = `translate(${HEEL_R.x}px, ${HEEL_R.y}px) rotate(${-liftR}deg) translate(${-HEEL_R.x}px, ${-HEEL_R.y}px)`;
+      // The move's ankle offsets go on in front, so they reach leg() through
+      // mL/mR below and the knees bow out of the existing slack term.
+      const lT = `translate(${mod.strideL.toFixed(2)}px, ${mod.ankL.toFixed(2)}px) translate(${HEEL_L.x}px, ${HEEL_L.y}px) rotate(${liftL}deg) translate(${-HEEL_L.x}px, ${-HEEL_L.y}px)`;
+      const rT = `translate(${mod.strideR.toFixed(2)}px, ${mod.ankR.toFixed(2)}px) translate(${HEEL_R.x}px, ${HEEL_R.y}px) rotate(${-liftR}deg) translate(${-HEEL_R.x}px, ${-HEEL_R.y}px)`;
       shoeL.style.transform = lT;
       shoeR.style.transform = rT;
 
@@ -295,7 +416,7 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
       flick(drop2, 1, 42, -30, 30);
 
       // Cigarette droops from his lip and flops around behind the head movement
-      const cigTarget = -22 - 1.4 * ang - 7 * I * hit;
+      const cigTarget = -22 - 1.4 * ang - 7 * I * hit + mod.cig;
       for (let t = 0; t < dt; t += 1 / 240) {
         const h = Math.min(1 / 240, dt - t);
         cigSpring.v += (28 * (cigTarget - cigSpring.a) - 3.2 * cigSpring.v) * h;
@@ -323,8 +444,9 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
       }
       if (playing) {
         puffClock += dt;
-        while (puffClock > 0.075) {
-          puffClock -= 0.075;
+        const every = 0.075 / Math.max(0.02, mod.puff);
+        while (puffClock > every) {
+          puffClock -= every;
           const ink = document.createElementNS(SVGNS, "circle");
           const fill = document.createElementNS(SVGNS, "circle");
           smokeInk.appendChild(ink); smokeFill.appendChild(fill);
@@ -348,6 +470,13 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
         }
       }
 
+      /* The coal. .ember-glow and .ember-core both run the emberBreathe
+         keyframes on OPACITY, and a running animation outranks an inline
+         style, so brightness has to come from somewhere else: the glow's
+         radius, which is an SVG attribute and nothing else touches. */
+      emberGlow.setAttribute("r", (34 * (1 + 0.95 * mod.ember)).toFixed(1));
+      emberCore.style.transform = mod.ember > .01 ? `scale(${(1 + 0.3 * mod.ember).toFixed(3)})` : "";
+
       // Shades glint every 4 beats
       if (!shadesOff) {
         const g = (b % 4) / 0.7;
@@ -358,7 +487,7 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
       }
 
       // Backdrop pulse + rays
-      sunDisc.setAttribute("r", (285 * (1 + 0.015 * I * hit)).toFixed(1));
+      sunDisc.setAttribute("r", (285 * (1 + 0.015 * I * hit + 0.045 * mod.sun)).toFixed(1));
       const spin = b * 4;
       [...rays.children].forEach((l, i) => {
         const a = +l.dataset.a + spin * Math.PI / 180;
@@ -379,7 +508,7 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
 
     // Controls
     function setPlaying(v) { playing = v; }
-    $("scene").addEventListener("click", () => { if (exitT < 0) { boost = 1; if (!playing) setPlaying(true); } });
+    $("scene").addEventListener("click", () => { if (exitT < 0) { poke(); if (!playing) setPlaying(true); } });
 
     function restartAnim(el) { el.style.animation = "none"; void el.getBoundingClientRect(); el.style.animation = ""; }
 
@@ -499,9 +628,28 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
 
     rafId = requestAnimationFrame(frame);
 
+    /* Fire a named move on the next beat, for checking one in isolation.
+       Returns false for an unknown name rather than silently doing nothing. */
+    function playMove(name) {
+      const mv = MOVES.find(m => m.name === name);
+      if (!mv || exitT >= 0 || retT >= 0) return false;
+      if (!playing) setPlaying(true);
+      active = mv; moveStart = Math.ceil(beats); nextMoveBeat = Infinity;
+      return true;
+    }
+    if (import.meta.env.DEV) {
+      window.__lick = {
+        play: playMove,
+        moves: () => MOVES.map(m => m.name),
+        state: () => ({ bored: +bored.toFixed(2), shredding: shredding(), active: active && active.name,
+                        beats: +beats.toFixed(1), nextMoveBeat: +nextMoveBeat.toFixed(1) }),
+      };
+    }
+
     return {
       replay: resetIntro,
       encore: encore_,
+      play: playMove,
       destroy() {
         running = false
         if (rafId) cancelAnimationFrame(rafId)
@@ -518,5 +666,6 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
   return {
     replay: () => api && api.replay(),
     encore: () => api && api.encore(),
+    play: name => !!api && api.play(name),
   }
 }

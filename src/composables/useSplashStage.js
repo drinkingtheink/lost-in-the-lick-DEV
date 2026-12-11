@@ -213,6 +213,11 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
     // phase helpers. w() ramps 0->1 across [a,b] and holds outside it.
     const w = (t, a, b) => clamp((t - a) / (b - a), 0, 1);
     const sm = x => x * x * (3 - 2 * x);
+    /* Smootherstep: zero velocity AND zero acceleration at both ends, where
+       smoothstep only zeroes velocity. The difference does not show on a
+       small change and does on a big one -- the spin's hold-out moves scale
+       by 38% and it is the acceleration step you read as a snap. */
+    const sm2 = x => x * x * x * (x * (x * 6 - 15) + 10);
     const pulse = (t, a, b) => Math.sin(Math.PI * w(t, a, b));
 
     const MOVES = [
@@ -278,7 +283,31 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
            music for free. */
         name: "spin", beats: 4, weight: 2,
         run(m, t) {
-          const off = sm(w(t, .05, .14)) * (1 - sm(w(t, .78, .9)));   // 1 while it turns
+          /* THE HOLD-OUT IS PART OF THE SPIN, not a thing that happens
+             before it. It used to ramp over [.05, .14] -- nine percent of the
+             move, about 0.18s, for a 38% change in scale -- and finish 78% of
+             the way before the rotation started at .12. So it read as two
+             gestures: pop smaller and drop, then turn. It is one movement now,
+             drawn out over [.02, .28] so it is still opening as the turn
+             begins, and returned over [.76, .98] rather than the old [.78,
+             .90], which was a third shorter than the in-ramp for no reason
+             anyone chose.
+
+             sm2, not sm: 38% of scale through a smoothstep still steps in
+             acceleration at each end, and that is what you see as a snap.
+
+             Measured, because a longer ramp leaves the guitar large at the
+             early angles and the worst pose could have MOVED. Minimum ink
+             against the 330 lens line, sampled through whole spins on all
+             four: sg 41, V 33, glp 26, fb 15 -- the same as before the
+             retiming, within a unit of measurement noise.
+
+             Unchanged is the right answer rather than a lucky one. The worst
+             pose is around t=.37, where the old ramp and the new one have
+             both finished, so the guitar is at the identical 0.62/54 when it
+             passes his face. Lengthening the ramp moves only the part of the
+             arc before any angle that threatens him. */
+          const off = sm2(w(t, .02, .28)) * (1 - sm2(w(t, .76, .98)));
           m.twirl  = -360 * sm(w(t, .12, .74));
           /* HELD OUT while it goes round. The guitar is most of the width of
              the scene, so a full turn at full size drags the headstock

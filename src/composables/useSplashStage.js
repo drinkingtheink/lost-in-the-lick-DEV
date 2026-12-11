@@ -68,14 +68,28 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
        duration and put back after.
  
        HOME IS A MARKER WE OWN, not a reference to whatever happens to sit
-       next to the guitar. Holding nextSibling looked fine and was luck twice
-       over: in dev that sibling is a template COMMENT, and Vue strips
-       comments from a production build, so the anchor is a different node in
-       the two builds. Had the running order been one element different it
-       could have been #shades, which legitimately leaves #top for #shadesFree
-       during the exit -- and insertBefore against a detached node throws,
-       mid-spin, only on the way out. A comment node of our own making is
-       never re-parented by anyone else and cannot differ between builds. */
+       next to the guitar.
+
+       Be accurate about why, because the first version of this comment was
+       not. Holding nextSibling was NOT broken: in dev that sibling is a
+       template comment, in production Vue strips comments so it is <g
+       id="cig">, and neither is ever re-parented at runtime -- the only
+       things that move are #shades, #stage, the smoke puffs and this guitar.
+       Both builds put the guitar back in the identical place. No failure was
+       reachable, and claiming one here was a story that fitted rather than a
+       thing that happened.
+
+       What it WAS is fragile. The anchor depended on #top's running order,
+       and that order has changed three times this week. One element further
+       along it would have been #shades, which does leave #top for
+       #shadesFree during the exit, and insertBefore against a detached node
+       throws. A comment node of our own making depends on nothing: it cannot
+       be re-parented by anyone else and cannot differ between builds.
+
+       The dev/production difference is real and worth knowing on its own.
+       Anything reasoning about sibling nodes in a Vue template is reasoning
+       about a different DOM in the two builds, and the dev one is the
+       forgiving version. */
     const guitarHome = document.createComment('guitar');
     let guitarRaised = false;
     const shockInk = $("shockInk"), shockFill = $("shockFill"), iris = $("iris");

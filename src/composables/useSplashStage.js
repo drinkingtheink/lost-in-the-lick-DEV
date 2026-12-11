@@ -65,9 +65,18 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
     /* SVG has no z-index; paint order IS document order. The guitar normally
        sits behind the cigarette and the sweat, and during a spin it needs to
        be in front of both -- so it is moved to the end of #top for the
-       duration and put back after. Keeping its home here rather than assuming
-       a position, because #top's running order has already changed twice. */
-    const guitarHome = { parent: guitar.parentNode, next: guitar.nextSibling };
+       duration and put back after.
+ 
+       HOME IS A MARKER WE OWN, not a reference to whatever happens to sit
+       next to the guitar. Holding nextSibling looked fine and was luck twice
+       over: in dev that sibling is a template COMMENT, and Vue strips
+       comments from a production build, so the anchor is a different node in
+       the two builds. Had the running order been one element different it
+       could have been #shades, which legitimately leaves #top for #shadesFree
+       during the exit -- and insertBefore against a detached node throws,
+       mid-spin, only on the way out. A comment node of our own making is
+       never re-parented by anyone else and cannot differ between builds. */
+    const guitarHome = document.createComment('guitar');
     let guitarRaised = false;
     const shockInk = $("shockInk"), shockFill = $("shockFill"), iris = $("iris");
     const FEET = { x: 335, y: 736 };                 // launch pad: rig squashes/stretches from here
@@ -681,9 +690,14 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
         /* Flagged rather than compared, so the node is not re-inserted every
            idle frame -- moving an element restarts CSS animations on its
            descendants, and the ember breathes inside the rig. */
-        if (guitarRaised) { guitarHome.parent.insertBefore(guitar, guitarHome.next); guitarRaised = false; }
+        if (guitarRaised) {
+          guitarHome.parentNode.insertBefore(guitar, guitarHome);
+          guitarHome.remove();
+          guitarRaised = false;
+        }
       } else if (!spinGC) {
         spinGC = guitarCentre();
+        guitar.parentNode.insertBefore(guitarHome, guitar);   // leave a bookmark
         top.appendChild(guitar);      // in front of the cigarette and the sweat
         guitarRaised = true;
       }

@@ -62,6 +62,13 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
     const rig = $("rig"), logo = $("logo"), cta = root.querySelector(".cta");
     const stage = root.querySelector(".stage"), encore = $("encore");
     const stageHome = { parent: stage.parentNode, next: stage.nextSibling };
+    /* SVG has no z-index; paint order IS document order. The guitar normally
+       sits behind the cigarette and the sweat, and during a spin it needs to
+       be in front of both -- so it is moved to the end of #top for the
+       duration and put back after. Keeping its home here rather than assuming
+       a position, because #top's running order has already changed twice. */
+    const guitarHome = { parent: guitar.parentNode, next: guitar.nextSibling };
+    let guitarRaised = false;
     const shockInk = $("shockInk"), shockFill = $("shockFill"), iris = $("iris");
     const FEET = { x: 335, y: 736 };                 // launch pad: rig squashes/stretches from here
     const STRIKE = 0.45, LAUNCH = 0.9, IRIS_AT = 1.05, IRIS_LEN = 0.6;
@@ -202,7 +209,6 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
       sun: 0,          // extra backdrop swell, 0..1
       air: 0,          // 0..1 off the ground; the shadow reads this
       twirl: 0,        // deg about the guitar's OWN centre (see GC)
-      twirlS: 1,       // scale about the same point
       twirlY: 0,       // and how far he holds it out from the body
       fret: 1,         // 0 parks the fretting hand at the nut
       hands: 1,        // opacity of the fretting hand; 0 means he has let go
@@ -285,57 +291,54 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
         run(m, t) {
           /* THE HOLD-OUT IS PART OF THE SPIN, not a thing that happens
              before it. It used to ramp over [.05, .14] -- nine percent of the
-             move, about 0.18s, for a 38% change in scale -- and finish 78% of
-             the way before the rotation started at .12. So it read as two
-             gestures: pop smaller and drop, then turn. It is one movement now,
-             drawn out over [.02, .28] so it is still opening as the turn
-             begins, and returned over [.76, .98] rather than the old [.78,
-             .90], which was a third shorter than the in-ramp for no reason
-             anyone chose.
+             move -- and finish before the rotation started, so it read as two
+             gestures: drop away, then turn. One movement now, drawn out over
+             [.02, .28] so it is still opening as the turn begins, and
+             returned over [.76, .98].
 
-             sm2, not sm: 38% of scale through a smoothstep still steps in
-             acceleration at each end, and that is what you see as a snap.
+             IT NO LONGER SHRINKS. The scale existed to keep the headstock off
+             his sunglasses, and it cost more than it bought: a guitar that
+             changes size mid-spin reads as wrong however smoothly it is eased,
+             and two rounds of easing it did not fix that, because the easing
+             was never the problem. A spinning guitar is a rigid object.
 
-             Measured, because a longer ramp leaves the guitar large at the
-             early angles and the worst pose could have MOVED. Minimum ink
-             against the 330 lens line, sampled through whole spins on all
-             four: sg 41, V 33, glp 26, fb 15 -- the same as before the
-             retiming, within a unit of measurement noise.
+             What replaces it is paint order -- see the raise below. The guitar
+             passes IN FRONT of the cigarette and the face instead of being
+             made small enough to miss them, which is what actually happens
+             when someone spins a guitar in front of themselves.
 
-             Unchanged is the right answer rather than a lucky one. The worst
-             pose is around t=.37, where the old ramp and the new one have
-             both finished, so the guitar is at the identical 0.62/54 when it
-             passes his face. Lengthening the ramp moves only the part of the
-             arc before any angle that threatens him. */
+             The drop stays. It is a translation, not a size change, and it
+             reads as holding the instrument away from the body. */
           const off = sm2(w(t, .02, .28)) * (1 - sm2(w(t, .76, .98)));
           m.twirl  = -360 * sm(w(t, .12, .74));
-          /* HELD OUT while it goes round. The guitar is most of the width of
-             the scene, so a full turn at full size drags the headstock
-             straight across his sunglasses -- checked at -130deg with the old
-             body and it parked squarely on the lenses, reading as a mistake
-             rather than a spin. Repivoting cannot fix it: the centre is only
-             a few tens of units from the strap, so the radius barely moves.
-             He has to hold it AWAY from himself, which is what you do with a
-             guitar you are spinning.
+          /* HELD OUT while it goes round -- a translation, not a size
+             change. It reads as holding the instrument away from the body,
+             which is what you do with a guitar you are spinning.
 
-             TUNED TO CLEAR HIS FACE ON BOTH INSTRUMENTS. Treating the sweep
-             as a disc of radius r*twirlS centred at GC.y+twirlY, it clears the
-             lenses when that radius is under (GC.y + twirlY - 330). At the
-             old 0.74/55 the V missed by 69 units and would have gone straight
-             back through his face. Measured on the rendered outline through
-             a whole spin, 0.62/54 clears the lenses by 26 on the glp and 33
-             on the V, against the 7 the original body had, and bottoms out
-             at 824 and 836. One tuning covers both instruments, so the only
-             thing the picker changes is where the spin pivots.
+             THE CLEARANCE RULE THAT USED TO LIVE HERE IS GONE, deliberately,
+             and the whole argument with it. It said the sweep must clear his
+             sunglasses, and tuned scale and drop together until it did:
+             0.62/54, measured as clearing the lenses by 26 on the glp and 33
+             on the V. That was a correct measurement of a constraint the
+             design no longer has. The user looked at the result twice and
+             called the shrink awkward both times, and they are right -- a
+             spinning guitar is rigid, and no easing makes a size change read
+             as anything else.
 
-             Measure the outline, not getBBox and not getBoundingClientRect.
-             The first returns a box whose corners are air for a V; the second
-             returns the axis-aligned box of a ROTATING object, which at 45deg
-             is far bigger than the guitar and reports overlaps that are not
-             there. Sampling getPointAtLength around the real paths is what
-             gives the radius the spin actually sweeps. */
+             IT CANNOT BOTH CLEAR HIM AND STAY IN FRAME, which is why the
+             constraint had to go rather than be re-tuned. The guitar is about
+             660 units long, so turning about its centre sweeps a circle some
+             770 across inside an 860-unit scene; there is no centre you can
+             put that circle on that keeps it off his face AND inside the
+             frame. Dropping it far enough to miss his head (twirlY 185 at
+             full size) puts the bottom of the sweep at y 1100, well off the
+             stage.
+
+             So it covers him, on purpose. Measured at full size: the ink
+             reaches y 195 on the Firebird, 135 units above the lens line, at
+             about -76deg. He is hidden behind his own guitar for a moment in
+             the middle of the spin. */
           m.twirlY = 54 * off;
-          m.twirlS = 1 - 0.38 * off;
           m.drive  = 1 + 0.55 * pulse(t, .1, .85);
           m.hands  = 1 - off;
           m.fret   = 1 - off;
@@ -673,10 +676,19 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
       const unSquash = `translate(${PIVOT.x}px, ${PIVOT.y}px) scale(${1 / sx}, ${1 / sy}) skewX(${-jelly.k}deg) translate(${-PIVOT.x}px, ${-PIVOT.y}px) `;
       /* Two rotations, innermost first: the instrument turns about its own
          centre, and THEN the whole thing hangs and swings from the strap. */
-      if (!mod.twirl) spinGC = null;
-      else if (!spinGC) spinGC = guitarCentre();
+      if (!mod.twirl) {
+        spinGC = null;
+        /* Flagged rather than compared, so the node is not re-inserted every
+           idle frame -- moving an element restarts CSS animations on its
+           descendants, and the ember breathes inside the rig. */
+        if (guitarRaised) { guitarHome.parent.insertBefore(guitar, guitarHome.next); guitarRaised = false; }
+      } else if (!spinGC) {
+        spinGC = guitarCentre();
+        top.appendChild(guitar);      // in front of the cigarette and the sweat
+        guitarRaised = true;
+      }
       const twirlT = spinGC
-        ? ` translate(0px, ${mod.twirlY.toFixed(2)}px) translate(${spinGC.x.toFixed(1)}px, ${spinGC.y.toFixed(1)}px) rotate(${mod.twirl.toFixed(2)}deg) scale(${mod.twirlS.toFixed(4)}) translate(${-spinGC.x.toFixed(1)}px, ${-spinGC.y.toFixed(1)}px)`
+        ? ` translate(0px, ${mod.twirlY.toFixed(2)}px) translate(${spinGC.x.toFixed(1)}px, ${spinGC.y.toFixed(1)}px) rotate(${mod.twirl.toFixed(2)}deg) translate(${-spinGC.x.toFixed(1)}px, ${-spinGC.y.toFixed(1)}px)`
         : "";
       guitar.style.transform = unSquash + `translate(${STRAP.x}px, ${STRAP.y + spring.y}px) rotate(${(spring.a + mod.guitar).toFixed(2)}deg) translate(${-STRAP.x}px, ${-STRAP.y}px)` + twirlT;
 

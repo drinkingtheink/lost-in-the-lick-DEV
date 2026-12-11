@@ -71,6 +71,32 @@ const paths = read('src/data/logoPaths.js')
 const defs = ['lg1', 'lg2', 'lg3']
   .map(id => `<path id="${id}" d="${paths.match(new RegExp(`${id}: '([^']+)'`))[1]}"/>`).join('')
 
+/* THE FINISH, AND EVERYTHING IT NEEDS TO RESOLVE.
+ *
+ * Three separate things had to come across for the guitar to be painted the
+ * way the app paints it, and none of them is in the markup:
+ *   - the palette, because finishes.css says var(--white), not a hex;
+ *   - finishes.css itself, which maps a fin-<id> class to --finish and to
+ *     the gloss opacities;
+ *   - the .gloss rules from RockerScene's SCOPED styles, which this script
+ *     does not take, so without them the shine and shade render at full
+ *     opacity -- a solid white streak and a solid black wedge.
+ *
+ * All three are READ, not restated. The alternative is copying values here
+ * and having them quietly stop matching, which is what the drop rule above
+ * did. :deep() is stripped because scoping is a Vue concern and there is no
+ * component here. */
+const tokens = read('src/assets/tokens.css').match(/:root\s*\{[\s\S]*?\}/)[0]
+const finishes = read('src/assets/finishes.css')
+const gloss = (read('src/components/splash/RockerScene.vue')
+  .match(/^:deep\(\.gloss\).*$/gm) || []).join('\n').replace(/:deep\(([^)]*)\)/g, '$1')
+if (!gloss) throw new Error('no .gloss rules found in RockerScene -- the preview would render them opaque')
+
+const fin = read('src/composables/useFinish.js')
+const finIds = [...fin.matchAll(/id:\s*'([a-z]+)'/g)].map(m => m[1])
+const finDefault = fin.match(/const DEFAULT = '([a-z]+)'/)[1]
+if (!finIds.includes(finDefault)) throw new Error(`useFinish DEFAULT '${finDefault}' is not in FINISHES`)
+
 const line = (id, off) =>
   `<use href="#${id}" x="${off}" y="${off}" fill="#ff4f2e"/><use href="#${id}" fill="#0c0c0c"/>`
 
@@ -97,8 +123,13 @@ const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>
      comes from useGuitar.js rather than being named here, so the preview
      shows whatever a first-time visitor sees. */
   ${GUITAR_CSS}
+  /* The palette, finishes.css and RockerScene's .gloss rules, all read from
+     source so the preview cannot paint him differently from the app. */
+  ${tokens}
+  ${finishes}
+  ${gloss}
 </style></head><body><div class="card">
-  <svg class="art" viewBox="-80 -60 814 860">${rig}</svg>
+  <svg class="art fin-${finDefault}" viewBox="-80 -60 814 860">${rig}</svg>
   <svg class="mark" viewBox="0 0 611 309" overflow="visible">
     <defs>${defs}</defs>
     <g>${line('lg1', 6)}</g><g>${line('lg2', 4)}</g><g>${line('lg3', 6)}</g>

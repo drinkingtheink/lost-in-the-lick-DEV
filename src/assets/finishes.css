@@ -1,0 +1,41 @@
+/* THE GUITAR'S FINISHES, defined once and consumed twice.
+ *
+ * Global rather than scoped because two components need the same answer: the
+ * rocker's stock path (RockerScene) and the swatch that offers it
+ * (SplashScreen). Scoped styles cannot be shared, and defining the value in
+ * both places is how a swatch ends up showing a colour the guitar does not
+ * have. One class, one value, both read `var(--finish)`.
+ *
+ * Ids match useFinish.js. The solid finishes reuse palette tokens rather than
+ * restating hexes -- a finish is a use of the palette, not a new colour.
+ */
+
+.fin-stock  { --finish: var(--white); }
+.fin-cherry { --finish: var(--hot); }
+.fin-butter { --finish: var(--sun); }
+.fin-pelham { --finish: var(--sky); }
+.fin-sea    { --finish: var(--teal); }
+.fin-olive  { --finish: var(--olive); }
+
+/* The two that are not flat colour point at paint servers in RockerScene's
+   <defs>. SVG resolves url(#...) document-wide, which is the same property
+   that lets the rig be mounted twice without its patterns crossing over.
+   A swatch is a <rect> filled the same way, so it is a real sample of the
+   finish rather than a CSS approximation of it that could drift. */
+.fin-burst  { --finish: url(#finishBurst); }
+.fin-flake  { --finish: url(#finishFlake); }
+
+/* HOW MUCH GLOSS EACH FINISH WANTS. A white streak does nothing on stock and
+   dominates a sunburst; ink shade is the other way round. Pale finishes lean
+   on the shade for their roundness, saturated ones on the shine.
+   --shine is the white streaks, --shade the wedge along the lower right. */
+.fin-stock  { --shine: 0;   --shade: .14; }
+.fin-butter { --shine: .34; --shade: .13; }
+.fin-pelham { --shine: .46; --shade: .13; }
+.fin-cherry { --shine: .52; --shade: .15; }
+.fin-sea    { --shine: .5;  --shade: .16; }
+.fin-olive  { --shine: .44; --shade: .15; }
+.fin-flake  { --shine: .3;  --shade: .18; }
+/* The burst already carries its own light-to-dark, so a strong streak on top
+   fights it; it gets the least shine and no extra shade at all. */
+.fin-burst  { --shine: .26; --shade: 0; }

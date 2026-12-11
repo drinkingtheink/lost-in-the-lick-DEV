@@ -12,6 +12,7 @@ import RockerScene from './RockerScene.vue'
 import { useSplashStage, MOVE_CONTROLS } from '../../composables/useSplashStage.js'
 import { useDeadline } from '../../composables/useDeadline.js'
 import { GUITARS, guitar, setGuitar } from '../../composables/useGuitar.js'
+import { FINISHES, finish, setFinish } from '../../composables/useFinish.js'
 
 const emit = defineEmits(['enter-app', 'leave-app'])
 
@@ -83,6 +84,27 @@ defineExpose({ encore: stage.encore, replay: stage.replay })
           :aria-pressed="guitar === g.id"
           @click="setGuitar(g.id)"
         >{{ g.name }}</button>
+      </fieldset>
+
+      <!-- SWATCHES, NOT NAMED PILLS. Eight finishes as eight words would be
+           wider than the rack above and ask you to read a colour; the whole
+           point of a finish is that you choose it by looking. Each swatch is
+           a real <rect> filled from the same paint the guitar uses, so a
+           sunburst swatch IS the sunburst rather than a CSS impression of it.
+           The name lives in aria-label and title, so it is available to a
+           screen reader and on hover without being on screen. -->
+      <fieldset class="rack finishes">
+        <legend>Finish</legend>
+        <button
+          v-for="f in FINISHES"
+          :key="f.id"
+          type="button"
+          :class="['swatch', 'fin-' + f.id, { on: finish === f.id }]"
+          :aria-pressed="finish === f.id"
+          :aria-label="f.name"
+          :title="f.name"
+          @click="setFinish(f.id)"
+        ><svg viewBox="0 0 10 10" aria-hidden="true"><rect width="10" height="10" rx="5" /></svg></button>
       </fieldset>
 
       <fieldset class="rack">
@@ -189,6 +211,24 @@ defineExpose({ encore: stage.encore, replay: stage.replay })
 .pick.on { background: var(--ink); color: var(--paper); box-shadow: 2px 2px 0 var(--hot); }
 .pick:active { transform: translate(1px, 1px); box-shadow: none; }
 .pick:focus-visible { outline: 3px solid var(--hot); outline-offset: 3px; }
+
+/* A swatch is the finish itself, so the button is only a frame around it.
+   The ink ring is on the BUTTON and the paint is on the rect inside, which
+   keeps the ring a constant weight whatever the finish -- a border drawn in
+   the finish colour would vanish on the pale ones. */
+.swatch { appearance: none; padding: 0; background: none; cursor: pointer;
+  width: 28px; height: 28px; border: 2px solid var(--ink); border-radius: 50%;
+  display: grid; place-items: center; overflow: hidden;
+  transition: transform .08s, box-shadow .08s; }
+.swatch svg { width: 100%; height: 100%; display: block; }
+.swatch rect { fill: var(--finish, var(--white)); }
+.swatch:hover { transform: scale(1.12); }
+.swatch:active { transform: scale(1.02); }
+/* Chosen is a hard offset shadow, the same move the cards use for state, not
+   a tint -- the swatch's own colour is spoken for. */
+.swatch.on { box-shadow: 2px 2px 0 var(--hot); }
+.swatch:focus-visible { outline: 3px solid var(--hot); outline-offset: 3px; }
+.finishes { gap: 7px; }
 
 /* encore: the stage is re-parented in here and floated over the round */
 .encore {

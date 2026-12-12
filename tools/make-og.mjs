@@ -88,9 +88,23 @@ const defs = ['lg1', 'lg2', 'lg3']
  * component here. */
 const tokens = read('src/assets/tokens.css').match(/:root\s*\{[\s\S]*?\}/)[0]
 const finishes = read('src/assets/finishes.css')
-const gloss = (read('src/components/splash/RockerScene.vue')
-  .match(/^:deep\(\.gloss\).*$/gm) || []).join('\n').replace(/:deep\(([^)]*)\)/g, '$1')
-if (!gloss) throw new Error('no .gloss rules found in RockerScene -- the preview would render them opaque')
+const sceneSrc = read('src/components/splash/RockerScene.vue')
+const glossRules = (sceneSrc.match(/^:deep\(\.gloss\).*$/gm) || []).join('\n')
+if (!glossRules) throw new Error('no .gloss rules in RockerScene -- the preview would render them opaque')
+
+/* The body groups carry the finish, and the stock path has NO fill of its own
+   -- it inherits, so that the gloss masks can override it (see RockerScene).
+   Which means that without this rule the preview draws the guitar in the
+   initial fill, i.e. BLACK. Matched across lines because the selector list
+   is four bodies long and wraps. */
+/* Matched by its CONTENT, not its position: there are two rules starting
+   `:deep(#bodySG)` -- this one and the display:none that hides the bodies --
+   and taking the first silently took the wrong one. */
+const bodyFill = (sceneSrc.match(/^:deep\(#body[^{]*\{[^}]*--finish[^}]*\}/m) || [])[0]
+if (!bodyFill || !bodyFill.includes('--finish')) {
+  throw new Error('no body-group finish rule in RockerScene -- the preview would draw the guitar black')
+}
+const gloss = [glossRules, bodyFill].join('\n').replace(/:deep\(([^)]*)\)/g, '$1')
 
 const fin = read('src/composables/useFinish.js')
 const finIds = [...fin.matchAll(/id:\s*'([a-z]+)'/g)].map(m => m[1])

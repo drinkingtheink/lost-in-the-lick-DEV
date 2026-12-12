@@ -57,6 +57,10 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
     const sheen = $("sheen"), shadow = $("shadow"), sunDisc = $("sunDisc");
     const emberGlow = root.querySelector(".ember-glow"), emberCore = root.querySelector(".ember-core");
     const rays = $("rays");
+    /* The fretting fingers, so they can be lifted one at a time as the hand
+       travels. Queried once -- they never change -- and in document order,
+       which is index, middle, ring, then the thumb bar. */
+    const fngrs = [...$("hand").querySelectorAll(".fngr")];
     const sunGroup = $("sun"), smokeGroup = $("smoke");
     const logoPulse = $("logoPulse");
     const rig = $("rig"), logo = $("logo"), cta = root.querySelector(".cta");
@@ -726,6 +730,25 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
       const m = Math.min(1, f / 0.45), sm = m * m * (3 - 2 * m);
       const along = (from + (to - from) * sm) * mod.fret;
       const press = 1.5 * hit * mod.fret;
+
+      /* FINGERS COME OFF THE STRINGS TO MOVE. The hand slid as one rigid
+         block before, which is what made it read as a decal rather than a
+         hand -- a real fretting hand lifts, travels, and plants.
+         `sm` is the slide, 0 to 1 across the first 45% of each two-beat
+         segment and then held, so a sine over it rises and falls exactly
+         within the move and is flat while he is parked on a chord.
+         Staggered so they leave and land in order rather than as a unit, and
+         scaled by mod.fret so a move that takes his hand off the neck takes
+         the fingers with it. The thumb is last in document order and stays
+         put: it is braced behind the neck and does not fret. */
+      const liftDir = { x: -NECK_DIR.y, y: NECK_DIR.x };   // away from the strings
+      for (let i = 0; i < fngrs.length; i++) {
+        const lift = i === fngrs.length - 1 ? 0
+          : 7.5 * Math.sin(Math.PI * clamp((sm - i * 0.14) / 0.72, 0, 1)) * mod.fret;
+        fngrs[i].style.transform = lift
+          ? `translate(${(-liftDir.x * lift).toFixed(2)}px, ${(-liftDir.y * lift).toFixed(2)}px)`
+          : "";
+      }
       hand.style.opacity = mod.hands === 1 ? "" : mod.hands.toFixed(3);
       hand.style.transform = `translate(${(NECK_DIR.x * along - NECK_DIR.y * press).toFixed(2)}px, ${(NECK_DIR.y * along + NECK_DIR.x * press).toFixed(2)}px)`;
 

@@ -743,8 +743,24 @@ export function useSplashStage(rootRef, { onEnterApp, onLeaveApp }) {
          put: it is braced behind the neck and does not fret. */
       const liftDir = { x: -NECK_DIR.y, y: NECK_DIR.x };   // away from the strings
       for (let i = 0; i < fngrs.length; i++) {
-        const lift = i === fngrs.length - 1 ? 0
-          : 7.5 * Math.sin(Math.PI * clamp((sm - i * 0.14) / 0.72, 0, 1)) * mod.fret;
+        if (i === fngrs.length - 1) { fngrs[i].style.transform = ""; continue; }
+
+        // the big one: off the strings to travel, back down on arrival
+        const travel = 7.5 * Math.sin(Math.PI * clamp((sm - i * 0.14) / 0.72, 0, 1));
+
+        /* AND A SMALLER ONE THAT NEVER STOPS. Driven by sm alone, the fingers
+           were perfectly still between moves -- correct for a hand that is
+           not going anywhere, and dead, because a hand holding a chord is
+           still working: re-articulating, easing off, pressing back in.
+           One hump per beat per finger, a third of a beat apart so it
+           ripples across them instead of pulsing as a block, and roughly a
+           third the height of the travel lift. It rides the intensity, so he
+           works the chord harder when he is shredding and barely at all once
+           he is bored. */
+        const ph = (p + i / 3) % 1;
+        const idle = 2.4 * Math.pow(Math.sin(Math.PI * ph), 2) * clamp(I, 0.35, 1.7);
+
+        const lift = (travel + idle) * mod.fret;
         fngrs[i].style.transform = lift
           ? `translate(${(-liftDir.x * lift).toFixed(2)}px, ${(-liftDir.y * lift).toFixed(2)}px)`
           : "";
